@@ -21,8 +21,8 @@
 | Sec. 3.1 / 4.1–4.3, translation generation | outputs for 13 general and 8 domain models | **Partial.** 9 of 13 general models; 2 of 8 domain models (Llama-3.1-8B, Qwen-2.5-32B) |
 | Sec. 4.4, fast metrics (BLEU, chrF, TER, WER, CER, ROUGE) | all outputs | **Done**, 284 directions across 11 models |
 | Sec. 4.4, COMET (wmt22-comet-da) | all outputs | **Done**, 284/284 directions |
-| Sec. 4.4, BERTScore (F1, baseline-rescaled) | all outputs | **205/284 done.** Step 1c fills the remaining 79 |
-| Table 1 (size × family) | BLEU, BERTScore, COMET | Small and medium rows done for BLEU and COMET; BERTScore pending; **large rows not possible** (no large models run) |
+| Sec. 4.4, BERTScore (F1, baseline-rescaled) | all outputs | **205/284 in the repository.** Step 1c ran successfully on Kaggle (79 of 79 filled); its completed CSV is not yet in the repository |
+| Table 1 (size × family) | BLEU, BERTScore, COMET | Small and medium rows done for BLEU and COMET; BERTScore pending the completed CSV; **large rows not possible** (no large models run) |
 | Table 2 (domains) | domain models | 2 of 8 models; the paper's ordering is reproduced |
 | Sec. 3.2, heuristic detector | keyword, NER and similarity on our X→English outputs | Notebook prepared (`sec32_heuristic`); not yet run |
 | Sec. 3.3, LLM judge | Gemini judge on flagged pairs | Not run; Gemini 3.6 Flash approved |
@@ -167,7 +167,7 @@ The COMET and BERTScore fixes were tested on a local copy of Kaggle's stack (Pyt
 
 ## 8. What is left, in order
 
-1. **Step 1c:** fill the 79 missing BERTScore values, then complete Table 1 and Table 2 with BERTScore.
+1. **Add the completed BERTScore file** (`neural_metrics_complete.csv` from Step 1c, which filled all 79 missing values), then complete Table 1 and Table 2 with BERTScore. See `NEURAL_METRICS_REPORT.md`.
 2. **Sec. 3.2:** run the heuristic detector on our X→English outputs.
 3. **Sec. 3.3:** run the Gemini 3.6 Flash judge on the flagged pairs.
 4. **Sec. 5.2:** Table 3, Figs. 3–4 (and Figs. 5–6).
@@ -181,3 +181,5 @@ The COMET and BERTScore fixes were tested on a local copy of Kaggle's stack (Pyt
 - `translation_tangles/results/neural_metrics_step1b.csv`: COMET (284 directions) and BERTScore (205), with an error column.
 - `translation_tangles/SPEC.md`: reproduction decisions; the full version with §12–§17 is on branch `claude/friendly-darwin-0xstyn`.
 - `translation_tangles/analysis/paper_values.py`: the paper's Fig. 7 BLEU values, transcribed by hand from the figure.
+- `translation_tangles/NEURAL_METRICS_REPORT.md`: BERTScore and COMET in detail (definitions, notebooks, failures and fixes, results).
+- `translation_tangles/notebooks/03a_fast_metrics`, `03b_bertscore_comet`, `03c_bertscore_fill`: the final metrics notebooks.
