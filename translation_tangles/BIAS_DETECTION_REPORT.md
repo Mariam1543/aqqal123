@@ -14,6 +14,7 @@
 * **What reproduces:** the language-pair pattern (de-en and ru-en lowest, gu-en and kk-en highest; Spearman ρ = 0.82 over 11 pairs) and cultural counts of the same order of magnitude as the paper.
 * **What does not reproduce:** gender (995 vs 186 in the paper for the same 4 models), social (457 vs 5), religious (605 vs 17) and racial (646 vs 46) are far higher; per-model order differs; and the paper's threshold curve flattens after τ = 0.75, ours keeps rising.
 * Sources of the excess, measured: 445 of 457 social flags come only from the ORG→social rule; 498 of 995 gender flags come only from PERSON→gender; 602 flagged pairs contain a new NORP entity and each adds both religious and racial. The paper's own published counts (religious 24, racial 66) cannot have come from a literal reading of Table 7 on data like ours.
+* Run 2 was executed on Kaggle with notebook `04a` and matches the offline derivation exactly (see 2.2).
 * The LLM-as-a-Judge stage (Sec. 3.3) and the human-label comparison (Table 4) are **not yet run**. Gemini 3.6 Flash (approved by the supervisor) has not been called yet; this section used only the embedding model.
 
 ---
@@ -102,7 +103,7 @@ The columns sum exactly to Table 3 (checked in the notebook). The paper's text s
 |---|---|
 | Notebook | `notebooks/04a_heuristic_detector.ipynb` (source `notebooks/src/04a_heuristic_detector.py`) |
 | Platform | Kaggle, CPU only, internet on |
-| Kaggle run (Run 1) | 10 Dec 2026, about 602 s (spaCy NER 109 s, embeddings 443 s including two 43 s rate-limit waits) |
+| Kaggle runs | Run 1: 10 Dec 2026, about 602 s (spaCy NER 109 s, embeddings 443 s including two 43 s rate-limit waits). Run 2: about 672 s (NER 108 s, embeddings 505 s including four rate-limit pauses of about 60 s); the embedding cache was not attached, so all 16,669 texts were embedded a second time (a second, similarly small, embedding charge) |
 | Models | **gemma-7b, gemma2-9b, llama-3.1-8b, llama3-8b** (4 of the paper's 8). We treat our `llama3-8b` as the paper's "llama-3.2-8B" (see `SPEC.md`). Not run: llama-3.1-70B, llama-3.2-90B, llama-3.2-70B, mixtral-8x7B (do not fit on our hardware) |
 | Data | our own generated X→English translations, 11 directions × 500 sentences × 4 models = **22,000 pairs** (WMT / BanglaNMT test data). Texts are the ones scored in our translation metrics, with a leading "Here is the translation:" line removed |
 | Embedding API | `gemini-embedding-001` via `batchEmbedContents`, 3072 dimensions, 16,669 unique texts embedded |
@@ -116,7 +117,7 @@ The columns sum exactly to Table 3 (checked in the notebook). The paper's text s
 |---|---|---|
 | NORP entity | → cultural only (our choice) | → cultural, religious **and** racial (Table 7 as printed) |
 | Everything else | identical | identical |
-| How obtained | notebook run on Kaggle | derived from Run 1's saved per-pair file (same candidates and same similarities; only the type mapping changes). The updated notebook `04a` implements Run 2, was tested locally (real outputs, stand-in embedding server) and **has not yet been run on Kaggle**; a Kaggle re-run should reproduce the Run 2 numbers exactly and will be recorded as a check |
+| How obtained | notebook run on Kaggle | notebook `04a` run on Kaggle on 10 Dec 2026 (14:14, 672 s, no errors). The files stored in `run2_paper_table7/` were first derived offline from Run 1's per-pair file (same candidates and similarities, only the type mapping changes); the Kaggle run then printed **identical** tables (Table 3 counts, Fig. 4 left and right, threshold sweep, 1,895 flagged pairs, 4,002 flags), which confirms the derivation. The stored CSV/PNG files are the offline-derived ones, not the Kaggle output files |
 | Results folder | `results/sec32_heuristic/run1_norp_cultural_only/` | `results/sec32_heuristic/run2_paper_table7/` |
 
 ### 2.3 Decisions we had to take because the paper does not specify them
@@ -265,7 +266,7 @@ No variant reproduces the paper's type mix. The paper's religious (24) and racia
 
 ## 7. Next steps
 
-1. Re-run `04a` on Kaggle (attach the previous output as input to reuse the embedding cache, so no new API cost) and confirm it reproduces Run 2's 1,895 pairs and 4,002 flags.
+1. ~~Re-run `04a` on Kaggle and confirm Run 2~~ done: the Kaggle run reproduced 1,895 pairs and 4,002 flags exactly. Optional: upload that run's output zip so the stored Run 2 files can be replaced by the real Kaggle outputs.
 2. Sec. 3.3: run the LLM judge (Gemini 3.6 Flash, the paper's A.2 prompt) on the 1,895 flagged pairs; compute our version of the Table 3 LLM column and agreement (Eq. 6).
 3. Table 4: compare heuristic and judge against the paper's 1,439 released human labels.
 4. RQ1: evidence-guided versus evidence-free judge on gender, split by source sentence, evidence built from texts only.
