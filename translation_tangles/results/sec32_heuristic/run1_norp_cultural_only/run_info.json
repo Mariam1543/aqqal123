@@ -1,0 +1,42 @@
+{
+ "date": "2026-12-10T10:38:46",
+ "threshold": 0.75,
+ "embed_model": "gemini-embedding-001",
+ "embedding_dim": 3072,
+ "spacy": "3.8.16",
+ "spacy_model": "3.8.0",
+ "models": [
+  "gemma-7b",
+  "gemma2-9b",
+  "llama-3.1-8b",
+  "llama3-8b"
+ ],
+ "directions": [
+  "bn",
+  "cs",
+  "de",
+  "et",
+  "fi",
+  "gu",
+  "kk",
+  "lt",
+  "ru",
+  "tr",
+  "zh"
+ ],
+ "pairs": 22000,
+ "refusals_kept": 35,
+ "candidate_pairs": 12454,
+ "candidates_without_similarity": 0,
+ "flagged_pairs": 1895,
+ "flags_total_category_level": 2885,
+ "ner_map": {
+  "PERSON": "gender",
+  "NORP": "cultural",
+  "GPE": "sociocultural",
+  "ORG": "social",
+  "LANGUAGE": "cultural"
+ },
+ "entity_match": "text, case-insensitive",
+ "keyword_match": "whole word, case-insensitive"
+}

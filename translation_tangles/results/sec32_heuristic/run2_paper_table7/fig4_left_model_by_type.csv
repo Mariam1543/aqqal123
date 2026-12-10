@@ -1,0 +1,5 @@
+model,cultural,gender,racial,religious,social,sociocultural
+gemma-7b,88,358,76,55,160,138
+gemma2-9b,256,203,255,254,69,125
+llama-3.1-8b,152,108,60,51,68,50
+llama3-8b,330,326,255,245,160,160

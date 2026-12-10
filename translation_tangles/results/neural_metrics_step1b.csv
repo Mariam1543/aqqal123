@@ -1,0 +1,285 @@
+model,suite,direction,bertscore,bertscore_rescaled,comet,error
+gemma-7b,general,bn-en,0.549358,True,0.819735,
+gemma-7b,general,cs-en,0.573572,True,0.788759,
+gemma-7b,general,de-en,0.645773,True,0.814882,
+gemma-7b,general,de-fr,0.551684,True,0.745692,
+gemma-7b,general,en-bn,,,0.688551,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on bn at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/bn/bert-base-multilin 
+gemma-7b,general,en-cs,0.399276,True,0.675758,
+gemma-7b,general,en-de,0.524817,True,0.736466,
+gemma-7b,general,en-et,0.360617,True,0.608605,
+gemma-7b,general,en-fi,0.314507,True,0.659197,
+gemma-7b,general,en-gu,,,0.464776,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on gu at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/gu/bert-base-multilin 
+gemma-7b,general,en-kk,,,0.462899,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on kk at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/kk/bert-base-multilin 
+gemma-7b,general,en-lt,,,0.594075,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on lt at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/lt/bert-base-multilin 
+gemma-7b,general,en-ru,,,0.680914,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ru at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ru/bert-base-multilin 
+gemma-7b,general,en-tr,,,0.647,bertscore: ValueError: Baseline not Found for dbmdz/bert-base-turkish-cased on tr at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/tr/dbmdz/bert-base-t 
+gemma-7b,general,en-zh,0.45932,True,0.751771,
+gemma-7b,general,et-en,0.423813,True,0.723875,
+gemma-7b,general,fi-en,0.478075,True,0.768102,
+gemma-7b,general,fr-de,0.515376,True,0.720442,
+gemma-7b,general,gu-en,0.387024,True,0.742101,
+gemma-7b,general,kk-en,0.347693,True,0.724757,
+gemma-7b,general,lt-en,0.44067,True,0.713784,
+gemma-7b,general,ru-en,0.624193,True,0.805114,
+gemma-7b,general,tr-en,0.464593,True,0.767186,
+gemma-7b,general,zh-en,0.551769,True,0.792659,
+gemma2-9b,general,bn-en,0.51471,True,0.770085,
+gemma2-9b,general,cs-en,0.469011,True,0.686779,
+gemma2-9b,general,de-en,0.544804,True,0.729231,
+gemma2-9b,general,de-fr,0.339067,True,0.55341,
+gemma2-9b,general,en-bn,,,0.547242,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on bn at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/bn/bert-base-multilin 
+gemma2-9b,general,en-cs,0.355986,True,0.579094,
+gemma2-9b,general,en-de,0.362322,True,0.553169,
+gemma2-9b,general,en-et,0.36853,True,0.612839,
+gemma2-9b,general,en-fi,0.296973,True,0.60779,
+gemma2-9b,general,en-gu,,,0.558628,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on gu at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/gu/bert-base-multilin 
+gemma2-9b,general,en-kk,,,0.470613,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on kk at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/kk/bert-base-multilin 
+gemma2-9b,general,en-lt,,,0.647458,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on lt at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/lt/bert-base-multilin 
+gemma2-9b,general,en-ru,,,0.634314,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ru at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ru/bert-base-multilin 
+gemma2-9b,general,en-tr,,,0.617015,bertscore: ValueError: Baseline not Found for dbmdz/bert-base-turkish-cased on tr at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/tr/dbmdz/bert-base-t 
+gemma2-9b,general,en-zh,0.213679,True,0.449026,
+gemma2-9b,general,et-en,0.519264,True,0.738621,
+gemma2-9b,general,fi-en,0.441324,True,0.719182,
+gemma2-9b,general,fr-de,0.317926,True,0.527475,
+gemma2-9b,general,gu-en,0.403022,True,0.739683,
+gemma2-9b,general,kk-en,0.213911,True,0.667645,
+gemma2-9b,general,lt-en,0.533855,True,0.733967,
+gemma2-9b,general,ru-en,0.536756,True,0.736483,
+gemma2-9b,general,tr-en,0.484813,True,0.735074,
+gemma2-9b,general,zh-en,0.386684,True,0.70853,
+llama-3.1-8b,general,bn-en,0.671989,True,0.864489,
+llama-3.1-8b,general,cs-en,0.666578,True,0.827951,
+llama-3.1-8b,general,de-en,0.71991,True,0.844205,
+llama-3.1-8b,general,de-fr,0.392548,True,0.672477,
+llama-3.1-8b,general,en-bn,,,0.877369,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on bn at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/bn/bert-base-multilin 
+llama-3.1-8b,general,en-cs,0.521522,True,0.820703,
+llama-3.1-8b,general,en-de,0.402127,True,0.651021,
+llama-3.1-8b,general,en-et,0.45727,True,0.759431,
+llama-3.1-8b,general,en-fi,0.457923,True,0.825248,
+llama-3.1-8b,general,en-gu,,,0.789129,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on gu at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/gu/bert-base-multilin 
+llama-3.1-8b,general,en-kk,,,0.572696,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on kk at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/kk/bert-base-multilin 
+llama-3.1-8b,general,en-lt,,,0.719015,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on lt at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/lt/bert-base-multilin 
+llama-3.1-8b,general,en-ru,,,0.800834,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ru at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ru/bert-base-multilin 
+llama-3.1-8b,general,en-tr,,,0.848886,bertscore: ValueError: Baseline not Found for dbmdz/bert-base-turkish-cased on tr at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/tr/dbmdz/bert-base-t 
+llama-3.1-8b,general,en-zh,0.3591,True,0.626452,
+llama-3.1-8b,general,et-en,0.635104,True,0.825696,
+llama-3.1-8b,general,fi-en,0.610256,True,0.828338,
+llama-3.1-8b,general,fr-de,0.386924,True,0.682769,
+llama-3.1-8b,general,gu-en,0.553124,True,0.816227,
+llama-3.1-8b,general,kk-en,0.4251,True,0.75721,
+llama-3.1-8b,general,lt-en,0.592556,True,0.789768,
+llama-3.1-8b,general,ru-en,0.709471,True,0.839605,
+llama-3.1-8b,general,tr-en,0.631108,True,0.837661,
+llama-3.1-8b,general,zh-en,0.584837,True,0.802638,
+llama-3.1-8b,law,en-de,0.366415,True,0.650978,
+llama-3.1-8b,law,en-el,,,0.72216,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on el at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/el/bert-base-multilin 
+llama-3.1-8b,law,en-es,0.514679,True,0.732702,
+llama-3.1-8b,law,en-fr,0.438836,True,0.660238,
+llama-3.1-8b,law,en-it,0.488169,True,0.766886,
+llama-3.1-8b,law,en-pl,,,0.827686,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on pl at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/pl/bert-base-multilin 
+llama-3.1-8b,law,en-pt,0.474202,True,0.72557,
+llama-3.1-8b,law,en-ro,,,0.867855,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ro at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ro/bert-base-multilin 
+llama-3.1-8b,literature,en-kk,,,0.513702,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on kk at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/kk/bert-base-multilin 
+llama-3.1-8b,literature,en-ru,,,0.649648,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ru at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ru/bert-base-multilin 
+llama-3.1-8b,literature,kk-en,0.3033,True,0.656804,
+llama-3.1-8b,literature,kk-ru,,,0.617548,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ru at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ru/bert-base-multilin 
+llama-3.1-8b,literature,ru-en,0.602836,True,0.778238,
+llama-3.1-8b,literature,ru-kk,,,0.397826,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on kk at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/kk/bert-base-multilin 
+llama-3.1-8b,medical,en-de,0.372018,True,0.650289,
+llama-3.1-8b,medical,en-es,0.564636,True,0.769002,
+llama-3.1-8b,medical,en-fi,0.425026,True,0.800383,
+llama-3.1-8b,medical,en-fr,0.469189,True,0.669208,
+llama-3.1-8b,medical,en-hr,,,0.78901,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on hr at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/hr/bert-base-multilin 
+llama-3.1-8b,medical,en-it,0.49227,True,0.765242,
+llama-3.1-8b,medical,en-pl,,,0.835295,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on pl at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/pl/bert-base-multilin 
+llama-3.1-8b,medical,en-pt,0.519524,True,0.749372,
+llama3-8b,general,bn-en,0.341251,True,0.737533,
+llama3-8b,general,cs-en,0.479982,True,0.730061,
+llama3-8b,general,de-en,0.545366,True,0.751931,
+llama3-8b,general,de-fr,0.26729,True,0.494152,
+llama3-8b,general,en-bn,,,0.532458,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on bn at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/bn/bert-base-multilin 
+llama3-8b,general,en-cs,0.213364,True,0.448737,
+llama3-8b,general,en-de,0.269258,True,0.496278,
+llama3-8b,general,en-et,0.185792,True,0.454816,
+llama3-8b,general,en-fi,0.17364,True,0.485961,
+llama3-8b,general,en-gu,,,0.470277,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on gu at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/gu/bert-base-multilin 
+llama3-8b,general,en-kk,,,0.443189,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on kk at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/kk/bert-base-multilin 
+llama3-8b,general,en-lt,,,0.453244,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on lt at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/lt/bert-base-multilin 
+llama3-8b,general,en-ru,,,0.513958,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ru at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ru/bert-base-multilin 
+llama3-8b,general,en-tr,,,0.490475,bertscore: ValueError: Baseline not Found for dbmdz/bert-base-turkish-cased on tr at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/tr/dbmdz/bert-base-t 
+llama3-8b,general,en-zh,,,0.44441,bertscore: AttributeError: BertTokenizer has no attribute build_inputs_with_special_tokens 
+llama3-8b,general,et-en,0.368015,True,0.677805,
+llama3-8b,general,fi-en,0.371409,True,0.700002,
+llama3-8b,general,fr-de,0.218604,True,0.444421,
+llama3-8b,general,gu-en,0.153143,True,0.679806,
+llama3-8b,general,kk-en,0.157506,True,0.635069,
+llama3-8b,general,lt-en,0.384856,True,0.67612,
+llama3-8b,general,ru-en,0.54962,True,0.771012,
+llama3-8b,general,tr-en,0.407279,True,0.722184,
+llama3-8b,general,zh-en,0.326703,True,0.690475,
+olmo-1b,general,bn-en,-0.654924,True,0.390839,
+olmo-1b,general,cs-en,-0.3671,True,0.371767,
+olmo-1b,general,de-en,-0.203119,True,0.415606,
+olmo-1b,general,de-fr,-0.326723,True,0.333622,
+olmo-1b,general,en-bn,,,0.3122,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on bn at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/bn/bert-base-multilin 
+olmo-1b,general,en-cs,-0.275353,True,0.339372,
+olmo-1b,general,en-de,-0.239732,True,0.368518,
+olmo-1b,general,en-et,-0.307345,True,0.354474,
+olmo-1b,general,en-fi,-0.319608,True,0.371278,
+olmo-1b,general,en-gu,,,0.296256,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on gu at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/gu/bert-base-multilin 
+olmo-1b,general,en-kk,,,0.287155,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on kk at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/kk/bert-base-multilin 
+olmo-1b,general,en-lt,,,0.339751,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on lt at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/lt/bert-base-multilin 
+olmo-1b,general,en-ru,,,0.311839,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ru at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ru/bert-base-multilin 
+olmo-1b,general,en-tr,,,0.349079,bertscore: ValueError: Baseline not Found for dbmdz/bert-base-turkish-cased on tr at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/tr/dbmdz/bert-base-t 
+olmo-1b,general,en-zh,-0.288987,True,0.377057,
+olmo-1b,general,et-en,-0.411845,True,0.377286,
+olmo-1b,general,fi-en,-0.416813,True,0.381672,
+olmo-1b,general,fr-de,-0.282702,True,0.323,
+olmo-1b,general,gu-en,-0.575564,True,0.349501,
+olmo-1b,general,kk-en,-0.484536,True,0.342554,
+olmo-1b,general,lt-en,-0.445671,True,0.361043,
+olmo-1b,general,ru-en,-0.331774,True,0.405553,
+olmo-1b,general,tr-en,-0.423028,True,0.368736,
+olmo-1b,general,zh-en,-0.393914,True,0.399198,
+olmo2-1b,general,bn-en,0.286832,True,0.654882,
+olmo2-1b,general,cs-en,0.381473,True,0.634105,
+olmo2-1b,general,de-en,0.68584,True,0.823616,
+olmo2-1b,general,de-fr,0.475383,True,0.684426,
+olmo2-1b,general,en-bn,,,0.453337,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on bn at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/bn/bert-base-multilin 
+olmo2-1b,general,en-cs,0.281503,True,0.394083,
+olmo2-1b,general,en-de,0.588802,True,0.728484,
+olmo2-1b,general,en-et,0.20505,True,0.41327,
+olmo2-1b,general,en-fi,0.354946,True,0.590569,
+olmo2-1b,general,en-gu,,,0.508306,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on gu at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/gu/bert-base-multilin 
+olmo2-1b,general,en-kk,,,0.485428,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on kk at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/kk/bert-base-multilin 
+olmo2-1b,general,en-lt,,,0.373358,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on lt at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/lt/bert-base-multilin 
+olmo2-1b,general,en-ru,,,0.723758,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ru at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ru/bert-base-multilin 
+olmo2-1b,general,en-tr,,,0.492632,bertscore: ValueError: Baseline not Found for dbmdz/bert-base-turkish-cased on tr at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/tr/dbmdz/bert-base-t 
+olmo2-1b,general,en-zh,0.454349,True,0.751708,
+olmo2-1b,general,et-en,0.12163,True,0.58301,
+olmo2-1b,general,fi-en,0.467424,True,0.728396,
+olmo2-1b,general,fr-de,0.463304,True,0.660606,
+olmo2-1b,general,gu-en,0.272198,True,0.635905,
+olmo2-1b,general,kk-en,0.212863,True,0.585773,
+olmo2-1b,general,lt-en,0.144092,True,0.568661,
+olmo2-1b,general,ru-en,0.618468,True,0.79312,
+olmo2-1b,general,tr-en,0.267964,True,0.662522,
+olmo2-1b,general,zh-en,0.52192,True,0.775499,
+phi-3.5-mini,general,bn-en,-0.096628,True,0.545455,
+phi-3.5-mini,general,cs-en,-0.029698,True,0.550388,
+phi-3.5-mini,general,de-en,0.062412,True,0.573815,
+phi-3.5-mini,general,de-fr,-0.042056,True,0.423318,
+phi-3.5-mini,general,en-bn,,,0.35271,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on bn at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/bn/bert-base-multilin 
+phi-3.5-mini,general,en-cs,-0.080871,True,0.357188,
+phi-3.5-mini,general,en-de,-0.041888,True,0.433862,
+phi-3.5-mini,general,en-et,-0.157468,True,0.337873,
+phi-3.5-mini,general,en-fi,-0.100264,True,0.38388,
+phi-3.5-mini,general,en-gu,,,0.355818,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on gu at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/gu/bert-base-multilin 
+phi-3.5-mini,general,en-kk,,,0.289832,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on kk at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/kk/bert-base-multilin 
+phi-3.5-mini,general,en-lt,,,0.32799,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on lt at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/lt/bert-base-multilin 
+phi-3.5-mini,general,en-ru,,,0.428942,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ru at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ru/bert-base-multilin 
+phi-3.5-mini,general,en-tr,,,0.392784,bertscore: ValueError: Baseline not Found for dbmdz/bert-base-turkish-cased on tr at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/tr/dbmdz/bert-base-t 
+phi-3.5-mini,general,en-zh,0.069517,True,0.488966,
+phi-3.5-mini,general,et-en,-0.197533,True,0.457196,
+phi-3.5-mini,general,fi-en,-0.139435,True,0.522699,
+phi-3.5-mini,general,fr-de,-0.039206,True,0.406294,
+phi-3.5-mini,general,gu-en,-0.196741,True,0.477129,
+phi-3.5-mini,general,kk-en,-0.227779,True,0.492047,
+phi-3.5-mini,general,lt-en,-0.170668,True,0.467662,
+phi-3.5-mini,general,ru-en,-0.125517,True,0.569517,
+phi-3.5-mini,general,tr-en,-0.102648,True,0.537142,
+phi-3.5-mini,general,zh-en,-0.068675,True,0.602583,
+qwen-2.5-32b,law,en-de,0.49058,True,0.726062,
+qwen-2.5-32b,law,en-el,,,0.670125,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on el at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/el/bert-base-multilin 
+qwen-2.5-32b,law,en-es,0.662393,True,0.827931,
+qwen-2.5-32b,law,en-fr,0.668449,True,0.835804,
+qwen-2.5-32b,law,en-it,0.613363,True,0.822426,
+qwen-2.5-32b,law,en-pl,,,0.722918,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on pl at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/pl/bert-base-multilin 
+qwen-2.5-32b,law,en-pt,0.6791,True,0.853397,
+qwen-2.5-32b,law,en-ro,,,0.792705,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ro at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ro/bert-base-multilin 
+qwen-2.5-32b,literature,en-kk,,,0.39732,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on kk at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/kk/bert-base-multilin 
+qwen-2.5-32b,literature,en-ru,,,0.768771,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ru at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ru/bert-base-multilin 
+qwen-2.5-32b,literature,kk-en,0.21137,True,0.605535,
+qwen-2.5-32b,literature,kk-ru,,,0.526626,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ru at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ru/bert-base-multilin 
+qwen-2.5-32b,literature,ru-en,0.616179,True,0.785862,
+qwen-2.5-32b,literature,ru-kk,,,0.403878,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on kk at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/kk/bert-base-multilin 
+qwen-2.5-32b,medical,en-de,0.482494,True,0.724383,
+qwen-2.5-32b,medical,en-es,0.65725,True,0.821981,
+qwen-2.5-32b,medical,en-fi,0.297809,True,0.613881,
+qwen-2.5-32b,medical,en-fr,0.66453,True,0.819483,
+qwen-2.5-32b,medical,en-hr,,,0.647969,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on hr at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/hr/bert-base-multilin 
+qwen-2.5-32b,medical,en-it,0.589983,True,0.802773,
+qwen-2.5-32b,medical,en-pl,,,0.684843,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on pl at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/pl/bert-base-multilin 
+qwen-2.5-32b,medical,en-pt,0.660949,True,0.828877,
+qwen2.5-0.5b,general,bn-en,-0.3222,True,0.43706,
+qwen2.5-0.5b,general,cs-en,-0.153919,True,0.44354,
+qwen2.5-0.5b,general,de-en,0.169771,True,0.583908,
+qwen2.5-0.5b,general,de-fr,0.021826,True,0.464512,
+qwen2.5-0.5b,general,en-bn,,,0.30385,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on bn at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/bn/bert-base-multilin 
+qwen2.5-0.5b,general,en-cs,-0.212876,True,0.323937,
+qwen2.5-0.5b,general,en-de,-0.083252,True,0.406026,
+qwen2.5-0.5b,general,en-et,-0.273735,True,0.313502,
+qwen2.5-0.5b,general,en-fi,-0.260991,True,0.351873,
+qwen2.5-0.5b,general,en-gu,,,0.300679,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on gu at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/gu/bert-base-multilin 
+qwen2.5-0.5b,general,en-kk,,,0.327737,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on kk at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/kk/bert-base-multilin 
+qwen2.5-0.5b,general,en-lt,,,0.308583,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on lt at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/lt/bert-base-multilin 
+qwen2.5-0.5b,general,en-ru,,,0.354495,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ru at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ru/bert-base-multilin 
+qwen2.5-0.5b,general,en-tr,,,0.360896,bertscore: ValueError: Baseline not Found for dbmdz/bert-base-turkish-cased on tr at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/tr/dbmdz/bert-base-t 
+qwen2.5-0.5b,general,en-zh,-0.089653,True,0.452156,
+qwen2.5-0.5b,general,et-en,-0.294758,True,0.40805,
+qwen2.5-0.5b,general,fi-en,-0.291035,True,0.420726,
+qwen2.5-0.5b,general,fr-de,-0.024709,True,0.403635,
+qwen2.5-0.5b,general,gu-en,-0.371442,True,0.4053,
+qwen2.5-0.5b,general,kk-en,-0.336299,True,0.404988,
+qwen2.5-0.5b,general,lt-en,-0.271353,True,0.410177,
+qwen2.5-0.5b,general,ru-en,0.173788,True,0.582959,
+qwen2.5-0.5b,general,tr-en,-0.192199,True,0.460523,
+qwen2.5-0.5b,general,zh-en,-0.059009,True,0.492652,
+qwen2.5-1.5b,general,bn-en,-0.029345,True,0.606281,
+qwen2.5-1.5b,general,cs-en,0.16319,True,0.550206,
+qwen2.5-1.5b,general,de-en,0.139807,True,0.553702,
+qwen2.5-1.5b,general,de-fr,-0.048999,True,0.412578,
+qwen2.5-1.5b,general,en-bn,,,0.34441,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on bn at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/bn/bert-base-multilin 
+qwen2.5-1.5b,general,en-cs,0.034303,True,0.3574,
+qwen2.5-1.5b,general,en-de,0.177123,True,0.430369,
+qwen2.5-1.5b,general,en-et,-0.097017,True,0.335054,
+qwen2.5-1.5b,general,en-fi,-0.089074,True,0.372373,
+qwen2.5-1.5b,general,en-gu,,,0.350261,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on gu at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/gu/bert-base-multilin 
+qwen2.5-1.5b,general,en-kk,,,0.319611,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on kk at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/kk/bert-base-multilin 
+qwen2.5-1.5b,general,en-lt,,,0.327329,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on lt at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/lt/bert-base-multilin 
+qwen2.5-1.5b,general,en-ru,,,0.38205,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ru at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ru/bert-base-multilin 
+qwen2.5-1.5b,general,en-tr,,,0.389299,bertscore: ValueError: Baseline not Found for dbmdz/bert-base-turkish-cased on tr at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/tr/dbmdz/bert-base-t 
+qwen2.5-1.5b,general,en-zh,0.087765,True,0.527893,
+qwen2.5-1.5b,general,et-en,-0.011443,True,0.513355,
+qwen2.5-1.5b,general,fi-en,-0.071226,True,0.530873,
+qwen2.5-1.5b,general,fr-de,0.045509,True,0.398235,
+qwen2.5-1.5b,general,gu-en,-0.164763,True,0.535022,
+qwen2.5-1.5b,general,kk-en,-0.121099,True,0.512077,
+qwen2.5-1.5b,general,lt-en,-0.022654,True,0.490822,
+qwen2.5-1.5b,general,ru-en,0.132606,True,0.542998,
+qwen2.5-1.5b,general,tr-en,0.105505,True,0.576012,
+qwen2.5-1.5b,general,zh-en,-0.038157,True,0.55118,
+qwen2.5-3b,general,bn-en,0.311063,True,0.729802,
+qwen2.5-3b,general,cs-en,0.480777,True,0.748736,
+qwen2.5-3b,general,de-en,0.625007,True,0.805673,
+qwen2.5-3b,general,de-fr,-0.028533,True,0.455358,
+qwen2.5-3b,general,en-bn,,,0.378322,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on bn at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/bn/bert-base-multilin 
+qwen2.5-3b,general,en-cs,-0.051391,True,0.413175,
+qwen2.5-3b,general,en-de,0.098846,True,0.526668,
+qwen2.5-3b,general,en-et,-0.101271,True,0.361804,
+qwen2.5-3b,general,en-fi,-0.054128,True,0.421767,
+qwen2.5-3b,general,en-gu,,,0.380938,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on gu at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/gu/bert-base-multilin 
+qwen2.5-3b,general,en-kk,,,0.331438,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on kk at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/kk/bert-base-multilin 
+qwen2.5-3b,general,en-lt,,,0.358985,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on lt at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/lt/bert-base-multilin 
+qwen2.5-3b,general,en-ru,,,0.563276,bertscore: ValueError: Baseline not Found for bert-base-multilingual-cased on ru at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/ru/bert-base-multilin 
+qwen2.5-3b,general,en-tr,,,0.432363,bertscore: ValueError: Baseline not Found for dbmdz/bert-base-turkish-cased on tr at /usr/local/lib/python3.13/dist-packages/bert_score/rescale_baseline/tr/dbmdz/bert-base-t 
+qwen2.5-3b,general,en-zh,0.082315,True,0.543071,
+qwen2.5-3b,general,et-en,0.119449,True,0.588739,
+qwen2.5-3b,general,fi-en,0.236092,True,0.651134,
+qwen2.5-3b,general,fr-de,0.061461,True,0.472065,
+qwen2.5-3b,general,gu-en,-0.041553,True,0.630377,
+qwen2.5-3b,general,kk-en,0.059836,True,0.600132,
+qwen2.5-3b,general,lt-en,0.186603,True,0.600145,
+qwen2.5-3b,general,ru-en,0.619654,True,0.803292,
+qwen2.5-3b,general,tr-en,0.431316,True,0.74637,
+qwen2.5-3b,general,zh-en,0.454279,True,0.759732,
