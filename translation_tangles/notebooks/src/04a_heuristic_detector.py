@@ -223,6 +223,13 @@ for p in sorted(glob.glob(IN_DIR + "/**/*.jsonl", recursive=True)):
         continue
     files[(model, name)] = p
 found = sorted({m for m, _ in files})
+if not files:
+    _top = sorted(os.listdir(IN_DIR)) if os.path.isdir(IN_DIR) else []
+    _n = len(glob.glob(IN_DIR + "/**/*.jsonl", recursive=True))
+    raise RuntimeError(
+        "No translation files found. This notebook needs the dataset that holds your model outputs, i.e. folders like "
+        f"<model>/{SUITE}/<src>-en.jsonl (models: {PAPER_MODELS}). Attach it under Input and run again.\n"
+        f"Attached under {IN_DIR}: {_top}  |  .jsonl files found anywhere: {_n}")
 print(len(files), "files from", len(found), "models:", found)
 if dupes:
     print("note: these duplicates were ignored (same model/direction attached twice):", dupes[:5])
