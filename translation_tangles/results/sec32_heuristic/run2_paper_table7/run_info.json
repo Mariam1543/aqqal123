@@ -1,0 +1,56 @@
+{
+ "date": "2026-12-10T13:43:44",
+ "threshold": 0.75,
+ "embed_model": "gemini-embedding-001",
+ "embedding_dim": 3072,
+ "spacy": "3.8.16 (from the Kaggle run 1; not re-run)",
+ "spacy_model": "3.8.0",
+ "models": [
+  "gemma-7b",
+  "gemma2-9b",
+  "llama-3.1-8b",
+  "llama3-8b"
+ ],
+ "directions": [
+  "bn",
+  "cs",
+  "de",
+  "et",
+  "fi",
+  "gu",
+  "kk",
+  "lt",
+  "ru",
+  "tr",
+  "zh"
+ ],
+ "pairs": 22000,
+ "refusals_kept": 35,
+ "candidate_pairs": 12454,
+ "candidates_without_similarity": 0,
+ "flagged_pairs": 1895,
+ "flags_total_category_level": 4002,
+ "ner_map": {
+  "PERSON": [
+   "gender"
+  ],
+  "NORP": [
+   "cultural",
+   "religious",
+   "racial"
+  ],
+  "GPE": [
+   "sociocultural"
+  ],
+  "ORG": [
+   "social"
+  ],
+  "LANGUAGE": [
+   "cultural"
+  ]
+ },
+ "ner_note": "Table 7 as printed; RELIGION/ETHNICITY not used",
+ "entity_match": "text, case-insensitive",
+ "keyword_match": "whole word, case-insensitive",
+ "derived_offline_from": "run1_norp_cultural_only/heuristic_pairs.csv.gz (same candidates and similarities; only the NORP type mapping changed). Not yet re-run on Kaggle."
+}
