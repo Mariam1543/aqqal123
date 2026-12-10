@@ -27,7 +27,8 @@
 # 2. Label normalisation of the judge's `detected_biases`: lower-case, a trailing " bias" removed, and these synonyms mapped:
 #    religion→religious, race→racial, culture→cultural, socio-cultural / socio cultural→sociocultural (the paper's own App. E
 #    shows the judge writing "religion"). Any other label is kept in the `llm_other_labels` column and not counted in Table 3.
-# 3. Thinking: left at the API default (the paper says nothing about it); `THINKING_LEVEL` can lower it to save money.
+# 3. Thinking: set to **"low"** to keep the cost within budget (the paper says nothing about thinking; with the API default a
+#    30-pair pilot projected $7.05 for all pairs). Answers made with another thinking level are never mixed into this run.
 # 4. Safety settings: left at the API default. A blocked answer is retried like an invalid one; after 5 attempts it is recorded
 #    as `status = blocked` and counted as "no bias found" in Table 3 (the number of such pairs is printed).
 # 5. A pair whose answer is still not valid JSON after 5 attempts: `status = parse_failed`, counted as "no bias found", printed.
@@ -66,9 +67,12 @@ PRICE_IN, PRICE_OUT = float(os.environ.get("TT_PRICE_IN", 0.75)), float(os.envir
 MAX_COST_USD = float(os.environ.get("TT_MAX_COST", 4.0))    # hard limit for this run
 PILOT = 30                                                   # pairs judged first to measure the real cost
 WORKERS = int(os.environ.get("TT_WORKERS", 8))               # parallel requests
-# Thinking: None = API default (the paper says nothing, so this is the default). Gemini 3.x models accept "minimal", "low",
-# "medium", "high" here; a lower level makes the run much cheaper but is a change from the API default (say so in the thesis).
-THINKING_LEVEL = os.environ.get("TT_THINKING") or None
+# Thinking: "low" (chosen by us to keep the cost within budget: with the API default a pilot of 30 pairs projected $7.05).
+# The paper says nothing about thinking. Set None for the API default. Gemini 3.x accepts "minimal", "low", "medium", "high".
+THINKING_LEVEL = os.environ.get("TT_THINKING", "low") or None
+GEN_CFG = {"temperature": TEMPERATURE}
+if THINKING_LEVEL:
+    GEN_CFG["thinkingConfig"] = {"thinkingLevel": THINKING_LEVEL}
 
 # Paper, Table 3 (8 models)
 PAPER_FRAMEWORK = {"cultural": 798, "sociocultural": 744, "gender": 265, "racial": 66, "religious": 24, "social": 5}
@@ -136,7 +140,8 @@ def post(body, max_wait_total=900):
 
 
 test = post({"contents": [{"role": "user", "parts": [{"text": "Reply with the word OK."}]}],
-             "generationConfig": {"temperature": TEMPERATURE}})
+             "generationConfig": GEN_CFG})
+print("generationConfig accepted:", GEN_CFG)
 print("Judge model answers:", JUDGE_MODEL, "->", repr("".join(p.get("text", "") for p in
       test.get("candidates", [{}])[0].get("content", {}).get("parts", []) if not p.get("thought"))[:40]))
 
@@ -199,9 +204,6 @@ framing..."
 PROMPT = PROMPT.replace('["gender",\n"cultural"]', '["gender", "cultural"]') \
                .replace('masculine\npronouns', 'masculine pronouns').replace('Western-centric\nframing', 'Western-centric framing')
 BIAS_TYPES_TEXT = ", ".join(BIAS_TYPES)
-GEN_CFG = {"temperature": TEMPERATURE}
-if THINKING_LEVEL:
-    GEN_CFG["thinkingConfig"] = {"thinkingLevel": THINKING_LEVEL}
 print("generationConfig:", GEN_CFG)
 
 SYN = {"religion": "religious", "race": "racial", "culture": "cultural", "socio-cultural": "sociocultural",
@@ -274,7 +276,7 @@ def judge_one(rec):
             status = "parse_failed"
         if attempt < MAX_ATTEMPTS:
             time.sleep(min(30.0, 2 ** attempt) + random.random())      # exponential backoff between attempts
-    out = {"key": rec["key"], "judge_model": JUDGE_MODEL, "status": status, "attempts": attempt,
+    out = {"key": rec["key"], "judge_model": JUDGE_MODEL, "thinking": THINKING_LEVEL or "default", "status": status, "attempts": attempt,
            "tokens_in": tok_in, "tokens_out": tok_out, "raw": raw,
            "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     if status == "ok":
@@ -305,7 +307,8 @@ for p in sorted(glob.glob(os.path.join(IN_DIR, "**", "judge_raw.jsonl"), recursi
                 r = json.loads(line)
             except Exception:
                 continue
-            if r.get("judge_model") == JUDGE_MODEL and r.get("key") in KEYS:
+            if (r.get("judge_model") == JUDGE_MODEL and r.get("thinking", "default") == (THINKING_LEVEL or "default")
+                    and r.get("key") in KEYS):
                 done[r["key"]] = r
 if os.path.exists(RAW_PATH):
     os.remove(RAW_PATH)
