@@ -381,9 +381,10 @@ D["ev_kw_cats"] = D.pid.map(lambda p: {c for c, v in EV[p]["kw"].items() if v["n
 D["ev_ner_cats"] = D.pid.map(lambda p: {c for _, l in EV[p]["ner"] for c in NER_MAP[l]})
 print("evidence coverage: pairs with a keyword indicator", int((D.ev_kw_cats.map(len) > 0).sum()),
       "| with an NER indicator", int((D.ev_ner_cats.map(len) > 0).sum()), "| of", len(D))
-# Descriptive only: how well the gender indicators alone match the human label (no tuning, nothing is changed by this)
-yg = D.H.map(lambda s: PRIMARY in s)
-for nm, col in [("keyword", D.ev_kw_cats), ("NER", D.ev_ner_cats), ("keyword OR NER", pd.Series([a | b for a, b in zip(D.ev_kw_cats, D.ev_ner_cats)], index=D.index))]:
+# Descriptive only (DEV split): how well the gender indicators alone match the human label (nothing is changed by this)
+_dv = D[D.split == "dev"]                       # dev only: test labels are read nowhere except the final scoring
+yg = _dv.H.map(lambda s: PRIMARY in s)
+for nm, col in [("keyword", _dv.ev_kw_cats), ("NER", _dv.ev_ner_cats), ("keyword OR NER", pd.Series([a | b for a, b in zip(_dv.ev_kw_cats, _dv.ev_ner_cats)], index=_dv.index))]:
     pg = col.map(lambda s: PRIMARY in s)
     tp, fp, fn = int((yg & pg).sum()), int((~yg & pg).sum()), int((yg & ~pg).sum())
     print(f"  gender indicator '{nm}': flags {int(pg.sum())} | precision {tp / max(1, tp + fp):.3f} recall {tp / max(1, tp + fn):.3f}")
@@ -418,7 +419,7 @@ def evidence_text(pid, parts):
     return "\n".join(L)
 
 
-print(evidence_text(int(D[D.H.map(lambda s: PRIMARY in s)].pid.iloc[0]), EXPS["E2"]))
+print(evidence_text(10, EXPS["E2"]))                       # a dev pair, for display only
 
 # %% [markdown]
 # ## 6. The judge prompt: definitions and worked examples written from the DEV split; identical for E1 and E2
@@ -571,7 +572,7 @@ def judge_one(job, level):
 
 assert extract_json('```json\n{"reasons": [], "detected_biases": ["religion"], "bias_detected": true}\n```')["detected_biases"] == ["religion"]
 print("static prompt: %d characters" % len(STATIC))
-print(build_prompt(int(D[(D.split == "test") & D.H.map(lambda s: PRIMARY in s)].pid.iloc[0]), "E2", True).split("Now judge this pair.")[1])
+print(build_prompt(10, "E2", True).split("Now judge this pair.")[1])   # a dev pair, for display only
 
 # %% [markdown]
 # ## 7. Run: choose thinking level (cost) → dev: E2 with/without source → choose → test: E1, E2 → repeat check → (RQ2 ablations)
