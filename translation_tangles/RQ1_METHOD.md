@@ -1,6 +1,6 @@
 # RQ1 — Hum kya kar rahe hain (step by step), midterm ke mutabiq, sab 6 categories ke saath
 
-Notebook: `notebooks/05_rq1_evidence_judge.ipynb` (source: `notebooks/src/05_rq1_evidence_judge.py`).
+Notebook (final): `notebooks/06_rq1_final.ipynb` (source: `notebooks/src/06_rq1_final.py`). Purana `05_rq1_evidence_judge` ab use nahi hota.
 Judge model: Gemini 3.6 Flash (supervisor ne manzoor kiya). Data: paper ka human-labelled dataset, 1,439 pairs.
 
 ## RQ1 ka sawal
@@ -46,15 +46,21 @@ Kya judge ko **structured evidence** (keyword + NER + semantic) dene se, bina ev
 | # | Midterm kya kehta hai | Hum ne kya kiya | Kya karna chahiye |
 |---|---|---|---|
 | 1 | RQ sirf Gender | Sab 6 categories | Supervisor se confirm |
-| 2 | Source judge ko dena hai ya nahi, dev par tay hoga | Fixed "haan" rakha, dev par test nahi kiya | Dev par E1 with/without source chalana ($0.8) ya fixed choice ko disclose karna |
-| 3 | Settings dev par chuni jayen | Kuch bhi dev se nahi chuna, dev sirf report hota hai | Disclose karna, ya dev par prompt behtar karna |
-| 4 | Judge ki nondeterminism: kuch calls dobara chalana | **Abhi notebook mein nahi hai** | Test ke ~100 pairs par E1 dobara chalana ($0.2) |
+| 2 | Source judge ko dena hai ya nahi, dev par tay hoga | **06 mein band:** dev par E2 source ke saath aur bina chalta hai, behtar dev micro-F1 wala chuna jata hai (barabri par source rehta hai) | — |
+| 3 | Settings dev par chuni jayen | **06 mein band:** definitions aur 8 worked examples dev pairs aur unke labels se likhe; source dev par chuna; thinking level sirf cost se | Disclose: examples ke groups dev scoring se bahar |
+| 4 | Judge ki nondeterminism: kuch calls dobara chalana | **06 mein band:** 60 test pairs par E1 aur E2 dobara, agreement report | — |
 | 5 | NER = PERSON (gender ke liye) | Table 7 ke mutabiq sab categories | Extension, disclose |
 | 6 | Model ka lead-in text sab experiments mein ek jaisa | Evidence ke liye hata diya, judge ko raw translation dikhti hai | Disclose |
 | 7 | Dev/test ka fraction nahi likha | 30/70 | Disclose |
 | 8 | Paper ka prompt App. A.2 | Apna prompt (6 definitions ke saath), E1 aur E2 dono mein same | Disclose |
-| 9 | Thinking level nahi likha | "low" (cost) | Disclose |
+| 9 | Thinking level nahi likha | "medium" agar budget mein ho, warna "low" (sirf cost se, pilot mein naap kar) | Disclose |
+
+## 06 notebook mein izafay (dev se, test ko chhue bina)
+- Nai category definitions aur 8 worked examples (dev se), E1 aur E2 dono ko same.
+- JSON schema output (galat jawab/retry nahi), reasons pehle.
+- Static prompt pehle (Gemini caching sasta kar sakti hai).
+- Paper vs ours HEADLINE table, `RESULTS_SUMMARY.md`, aur sab files ek `rq1_results.zip` mein.
 
 ## Cost aur umeed
-E1+E2 dev aur test par: lagbhag $5.5–6.5. Sirf test par: $4–4.7. RQ2 (E3–E8): aur $11.5–14. Ye sab andaze hain, asli Gemini run nahi hua.
+06 (thinking low): full price par lagbhag $9.3 (≈2,980 calls; prompt ab lamba hai). Caching mile to asli bill kam ho sakta hai. Default hadd `MAX_COST_USD` = $12. RQ2 (E3–E8) default band. Ye sab andaze hain, asli Gemini run nahi hua.
 Asli numbers Kaggle run ke baad hi milenge. Improvement ka wada nahi.
