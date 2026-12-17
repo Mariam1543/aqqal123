@@ -1,9 +1,0 @@
-view,comparison,dF1,dF1_CI95
-ALL 6 (micro),H2 vs E2,0.060761683877261774,"(np.float64(0.023), np.float64(0.104))"
-ALL 6 (micro),H2 vs B2,0.1432197862468686,"(np.float64(0.085), np.float64(0.197))"
-ALL 6 (micro),H2 vs B1,0.19313872159781098,"(np.float64(0.135), np.float64(0.249))"
-ALL 6 (micro),H1 vs E2,0.04441391941391937,"(np.float64(0.008), np.float64(0.086))"
-gender,H2 vs E2,0.07061492975178196,"(np.float64(-0.01), np.float64(0.162))"
-gender,H2 vs B2,-0.018429895122696327,"(np.float64(-0.092), np.float64(0.056))"
-gender,H2 vs B1,-0.06150286201437105,"(np.float64(-0.099), np.float64(-0.03))"
-gender,H1 vs E2,0.020089026105160834,"(np.float64(-0.05), np.float64(0.098))"
