@@ -3,6 +3,7 @@
 Notebook: `notebooks/06_rq1_final.ipynb` (source `notebooks/src/06_rq1_final.py`). Method: `RQ1_METHOD.md`. Raw outputs: `results/rq1_evidence_judge/`.
 Judge: `gemini-3.6-flash`, thinking `medium`, temperature 0.1, JSON-schema output, source sentence in the prompt (chosen on dev). Data: the 1,439-pair human-labelled Translation Tangles dataset.
 Split (before any call): 429 dev / 1,010 test pairs, grouped by source/reference, stratified by language pair × Gender label, seed 42. **The test split was judged once.**
+**Section 6 is an exploratory post-hoc hybrid; the confirmatory RQ1 result is sections 1–5 (E2 vs E1).**
 Cost of the whole study ≈ $7.1 (several runs resumed from `judge_raw.jsonl`; no call was paid twice).
 
 **Systems.** B1 = paper's released heuristic flags, B2 = paper's released judge flags (Gemini 2.5 Flash, from the dataset, not re-run), E1 = our judge without evidence, E2 = our judge with keyword + NER + semantic evidence. E1 and E2 differ only in the evidence report.
@@ -70,3 +71,37 @@ Evidence helped (E2 vs E1) on gender recall, cultural precision, religious preci
 5. **Statistics.** 21 unadjusted comparisons. The McNemar test counts every pair×category decision including true negatives, so it is driven by false-positive reduction and can be small while the F1 CI still includes 0 (e.g. cultural E2 vs E1); the bootstrap CI on F1 is the more conservative reading.
 6. **Single run.** One model, one thinking level (`medium`), one seed; repeat-call agreement 95–98 %. Label noise in the human annotations is not modelled.
 7. **Not done:** RQ2 (E3–E8 ablations; ≈ $11–14, not run) and RQ3 are future work.
+
+## 6. Post-hoc hybrid (exploratory; no new API calls)
+
+**What it is.** E2 is weak on gender (F1 0.731), although the keyword evidence alone has gender recall ≈ 0.98. We therefore tested a fixed hybrid rule that needs no new Gemini call; it reuses the saved E2 answers and the text-only keyword evidence (midterm rule: a gender word in the translation that is not in the reference):
+- **H2 (chosen):** gender = keyword indicator only; every other category = E2's answer.
+- **H1 (also tried):** gender = E2 **or** keyword indicator; other categories = E2.
+
+**How it was chosen.** Both rules were compared on the **dev split only** (418 pairs): gender F1 E2 0.768, H1 0.777, **H2 0.876**; pooled F1 E2 0.500, H1 0.523, **H2 0.560**. H2 was therefore frozen. Script: `notebooks/src/07_rq1_hybrid_posthoc.py`; outputs: `results/rq1_evidence_judge/hybrid_posthoc_test.csv`, `hybrid_posthoc_comparisons.csv`. No test label was used to choose or change the rule.
+
+**Test result (same 1,010 pairs, same scoring and bootstrap as above).**
+
+| View | System | Precision | Recall | Accuracy | F1 (95 % CI) |
+|---|---|---|---|---|---|
+| All 6 (micro) | B2 paper judge | 0.259 | 0.730 | 0.908 | 0.383 (0.319, 0.440) |
+| | E2 | 0.411 | 0.536 | 0.952 | 0.465 (0.374, 0.543) |
+| | H1 | 0.411 | 0.671 | 0.950 | 0.510 (0.431, 0.577) |
+| | **H2** | **0.436** | **0.662** | **0.953** | **0.526 (0.444, 0.596)** |
+| Gender | B1 paper heuristic | 0.772 | 0.978 | 0.958 | 0.863 |
+| | B2 paper judge | 0.917 | 0.741 | 0.956 | 0.820 |
+| | E2 | 0.728 | 0.733 | 0.928 | 0.731 |
+| | **H2** | 0.690 | 0.956 | 0.937 | **0.801 (0.718, 0.868)** |
+| Any bias (Table 4 view) | B2 | 0.350 | 0.942 | 0.597 | 0.510 |
+| | E2 | 0.554 | 0.680 | 0.807 | 0.611 |
+| | **H2** | 0.546 | 0.760 | 0.806 | **0.636** |
+
+Only the gender decision changes, so cultural, religious, racial, sociocultural and social are **identical to E2**.
+
+Paired ΔF1 (95 % CI): pooled H2 vs E2 **+0.061 (0.023, 0.104)**, vs paper judge **+0.143 (0.085, 0.197)**, vs paper heuristic +0.193 (0.135, 0.249). Gender: H2 vs E2 +0.071 (−0.010, 0.162), vs paper judge −0.018 (−0.092, 0.056) (no longer significantly worse), vs paper heuristic −0.062 (−0.099, −0.030) (still worse).
+
+**How to read it, and what not to claim.**
+1. **Second look.** The test split had already been scored for E1/E2 before H1/H2 existed. The rule was fixed on dev, but this is a second look at the test labels and the result is **exploratory**, not confirmatory. Two candidates (H1, H2) were tried; both are reported.
+2. **It is not an evidence-guided-judge result.** For gender, H2 uses the keyword rule instead of the judge, so it is close to the paper's heuristic idea (gender F1 0.801 vs heuristic 0.863). It does **not** change the RQ1 answer (E2 vs E1, sections 1–5), and it does not show that the judge handles gender better.
+3. **What it shows.** The judge's gender weakness is mostly lost recall (it rejects keyword hits that humans labelled gender); a text-only keyword rule recovers it at lower precision. A combined system (judge for the other categories, keyword rule for gender) raises pooled F1 to 0.526 and recall to 0.662 without new cost.
+4. Sociocultural, racial and social stay poor; the hybrid does not touch them.
