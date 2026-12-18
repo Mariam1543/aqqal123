@@ -845,6 +845,19 @@ print(f"\nnumber of comparisons: {n_cmp} (p-values unadjusted; read them with th
 agree = {e: round(float(np.mean([labels_of(e, p) == labels_of("E2", p) for p in test.pid])), 3) for e in ["E1"] + ABL}
 print("share of test pairs whose label set equals E2's:", agree)
 
+# --- Table E (secondary): every configuration vs the paper's released outputs (reference only; model and prompt also differ) ---
+rows = []
+for vname, cats in VIEWS:
+    for e in EXP_ALL:
+        for ref in ("B2", "B1"):
+            cc = compare(test, ref, e, cats)
+            rows.append({"view": vname, "exp": e, "vs": ref, "F1_ref": cc["F1_A"], "F1": cc["F1_B"], "dF1": cc["dF1"], "dF1_CI95": cc["dF1_CI95"],
+                         "dPrecision": cc["dPrecision"], "dRecall": cc["dRecall"], "dFP": cc["dFP"]})
+E = pd.DataFrame(rows)
+E.to_csv(f"{OUT_DIR}/rq2_vs_paper_reference_test.csv", index=False)
+print("\n=== Secondary: each configuration vs the paper's released outputs (B2 judge, B1 heuristic) — not the RQ2 test ===")
+print(E[E.view.isin([VIEWS[0][0]] + [c for c in CATS if c not in SMALL])].to_string(index=False, float_format=ff))
+
 # %% [markdown]
 # ## 9. Plain-language summary, figure, files
 
@@ -864,8 +877,11 @@ for vname in [VIEWS[0][0]] + [c for c in CATS if c not in SMALL]:
         if not pd.isna(r.get("alone: dF1 vs E1", np.nan)):
             s += f" alone ΔF1 vs E1 {r['alone: dF1 vs E1']:+.3f} {r['alone CI95']};"
         if not pd.isna(r.get("removed: dF1 lost from E2", np.nan)):
-            s += f" removing it from E2 changes F1 by {-r['removed: dF1 lost from E2']:+.3f} {r['removed CI95']}"
+            s += f" contribution inside E2 (F1 lost when it is removed) {r['removed: dF1 lost from E2']:+.3f} {r['removed CI95']}"
         lines.append(s)
+for e in EXP_ALL:
+    r = E[(E.view == VIEWS[0][0]) & (E.exp == e) & (E.vs == "B2")].iloc[0]
+    lines.append(f"- pooled {e} vs paper judge (B2, reference only): F1 {r.F1_ref:.3f} -> {r.F1:.3f} (Δ {r.dF1:+.3f}, CI {r.dF1_CI95})")
 lines += ["", f"Comparisons: {n_cmp}, p-values unadjusted. Categories with < 20 test positives ({', '.join(sorted(SMALL))}) are descriptive only.",
           "A CI that includes 0 means the effect is not distinguishable from no effect."]
 Path(f"{OUT_DIR}/RQ2_RESULTS_SUMMARY.md").write_text("\n".join(lines))
