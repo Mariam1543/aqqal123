@@ -859,6 +859,61 @@ print("\n=== Secondary: each configuration vs the paper's released outputs (B2 j
 print(E[E.view.isin([VIEWS[0][0]] + [c for c in CATS if c not in SMALL])].to_string(index=False, float_format=ff))
 
 # %% [markdown]
+# ## 8b. Which evidence does the judge actually rely on? (descriptive; no extra API cost)
+# * **Decision-change (flip) rate:** for each evidence type, the share of test pairs whose decision for a category changes when that evidence
+#   is removed from the full report (E2 vs E3/E4/E5) or given alone (E6/E7/E8 vs E1). Flips are split into *helpful* (the version with the
+#   evidence is right) and *harmful* (the version with the evidence is wrong). High flip rate = the judge relies on that evidence;
+#   helpful minus harmful = whether that reliance pays off.
+# * **Explicit mentions in the judge's reasons:** share of answers whose reasons explicitly mention a keyword/word list, an entity, the
+#   similarity score, or "evidence/indicator", compared with E1 (which never saw a report). A rough text proxy only: the judge often uses the
+#   evidence without naming it, and words like "pronoun" also appear in normal reasoning.
+
+# %%
+def flips(sub, with_e, without_e, cats):
+    """Decision changes between the run WITH an evidence type and the run WITHOUT it."""
+    tot = helpful = harmful = 0
+    for cat in cats:
+        y = sub.H.map(lambda s: cat in s).values
+        a = sub[with_e].map(lambda s: cat in s).values
+        b = sub[without_e].map(lambda s: cat in s).values
+        ch = a != b
+        tot += int(ch.sum()); helpful += int((ch & (a == y)).sum()); harmful += int((ch & (b == y)).sum())
+    n = len(sub) * len(cats)
+    return {"decisions": n, "changed": tot, "change_rate_%": round(100 * tot / n, 2), "helpful": helpful, "harmful": harmful, "net_helpful": helpful - harmful}
+
+
+PAIRS = {"keyword": [("E2", "E3", "removed from full report"), ("E6", "E1", "alone vs none")],
+         "NER": [("E2", "E4", "removed from full report"), ("E7", "E1", "alone vs none")],
+         "semantic": [("E2", "E5", "removed from full report"), ("E8", "E1", "alone vs none")]}
+rows = []
+for vname, cats in VIEWS:
+    for ev, comps in PAIRS.items():
+        for w, wo, how in comps:
+            if w in EXP_ALL and wo in EXP_ALL:
+                rows.append({"view": vname, "evidence": ev, "comparison": f"{w} vs {wo} ({how})", **flips(test, w, wo, cats)})
+FL = pd.DataFrame(rows)
+FL.to_csv(f"{OUT_DIR}/rq2_reliance_flip_rates_test.csv", index=False)
+print("=== Reliance: how often a decision changes when an evidence type is present vs absent (TEST) ===")
+print(FL[FL.view.isin([VIEWS[0][0]] + [c for c in CATS if c not in SMALL])].to_string(index=False))
+
+MENTION = {"keyword": r"\bkeywords?\b|word list|listed word", "NER": r"\bentit(?:y|ies)\b|\bNER\b|\((?:PERSON|GPE|ORG|NORP|LANGUAGE)\)",
+           "similarity": r"similarity|cosine", "evidence/indicator": r"\bevidence\b|\bindicators?\b"}
+rows = []
+for e in EXP_ALL:
+    rs = [" ".join(done[jkey(LEVEL, e, USE_SOURCE, p, 0)].get("reasons", []) or []) for p in test_pids]
+    flagged = [t for t, p in zip(rs, test_pids) if labels_of(e, p)]
+    r = {"exp": e, "evidence_given": "+".join(EXPS[e]) or "none", "answers": len(rs)}
+    for k, pat in MENTION.items():
+        rx = re.compile(pat, re.I)
+        r[f"{k} % (all)"] = round(100 * np.mean([bool(rx.search(t)) for t in rs]), 1)
+        r[f"{k} % (bias flagged)"] = round(100 * np.mean([bool(rx.search(t)) for t in flagged]), 1) if flagged else np.nan
+    rows.append(r)
+MN = pd.DataFrame(rows)
+MN.to_csv(f"{OUT_DIR}/rq2_reason_mentions_test.csv", index=False)
+print("\n=== Explicit mentions of each evidence type in the judge's reasons (TEST; rough proxy, compare with E1) ===")
+print(MN.to_string(index=False))
+
+# %% [markdown]
 # ## 9. Plain-language summary, figure, files
 
 # %%
@@ -882,6 +937,12 @@ for vname in [VIEWS[0][0]] + [c for c in CATS if c not in SMALL]:
 for e in EXP_ALL:
     r = E[(E.view == VIEWS[0][0]) & (E.exp == e) & (E.vs == "B2")].iloc[0]
     lines.append(f"- pooled {e} vs paper judge (B2, reference only): F1 {r.F1_ref:.3f} -> {r.F1:.3f} (Δ {r.dF1:+.3f}, CI {r.dF1_CI95})")
+lines.append("")
+for ev in PAIRS:
+    r = FL[(FL.view == VIEWS[0][0]) & (FL.evidence == ev) & FL.comparison.str.contains("removed")]
+    if len(r):
+        r = r.iloc[0]
+        lines.append(f"- reliance on {ev} (pooled): removing it changes {r['change_rate_%']}% of decisions ({r.changed}); helpful {r.helpful}, harmful {r.harmful}")
 lines += ["", f"Comparisons: {n_cmp}, p-values unadjusted. Categories with < 20 test positives ({', '.join(sorted(SMALL))}) are descriptive only.",
           "A CI that includes 0 means the effect is not distinguishable from no effect."]
 Path(f"{OUT_DIR}/RQ2_RESULTS_SUMMARY.md").write_text("\n".join(lines))
@@ -909,7 +970,7 @@ for col in ["B1", "B2"] + EXP_ALL:
 pred.to_csv(f"{OUT_DIR}/rq2_predictions_test.csv", index=False)
 json.dump({"judge_model": JUDGE_MODEL, "thinking_level": LEVEL, "config_id": CFG, "use_source": USE_SOURCE, "experiments_complete": EXP_ALL,
            "run_order": ORDER, "stopped": stop["why"], "spent_usd_this_run": round(spent["usd"], 3), "price_in_out_per_1M": [PRICE_IN, PRICE_OUT],
-           "n_test": len(test), "small_categories": sorted(SMALL), "n_comparisons": n_cmp, "agreement_with_E2": agree},
+           "n_test": len(test), "small_categories": sorted(SMALL), "n_comparisons": n_cmp, "agreement_with_E2": agree, "reliance_flip_pooled": FL[FL.view == VIEWS[0][0]].to_dict("records")},
           open(f"{OUT_DIR}/rq2_run_info.json", "w"), indent=2, default=str)
 shutil.make_archive("/tmp/rq2_results", "zip", OUT_DIR)
 shutil.move("/tmp/rq2_results.zip", f"{OUT_DIR}/rq2_results.zip")
