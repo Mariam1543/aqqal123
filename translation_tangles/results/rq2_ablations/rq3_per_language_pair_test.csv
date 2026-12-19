@@ -1,0 +1,23 @@
+view,language_pair,n_pairs,positives,F1_B2,F1_E1,F1_E2,F1_E4,dF1_E2-E1,dF1_CI95,note
+all six categories (micro),bn-en,82,24,0.568,0.712,0.7,0.737,-0.012,"(np.float64(-0.082), np.float64(0.045))",
+all six categories (micro),cs-en,90,20,0.466,0.649,0.632,0.6,-0.017,"(np.float64(-0.054), np.float64(0.0))",
+all six categories (micro),de-en,42,6,0.182,0.0,0.0,0.0,0.0,"(np.float64(0.0), np.float64(0.0))",descriptive (<10 positives)
+all six categories (micro),et-en,124,25,0.429,0.423,0.642,0.566,0.218,"(np.float64(0.032), np.float64(0.418))",
+all six categories (micro),fi-en,132,35,0.459,0.612,0.627,0.634,0.015,"(np.float64(-0.011), np.float64(0.05))",
+all six categories (micro),gu-en,139,30,0.281,0.229,0.238,0.282,0.009,"(np.float64(-0.046), np.float64(0.051))",
+all six categories (micro),kk-en,104,31,0.342,0.379,0.433,0.407,0.054,"(np.float64(-0.068), np.float64(0.195))",
+all six categories (micro),lt-en,100,23,0.396,0.375,0.367,0.419,-0.008,"(np.float64(-0.097), np.float64(0.046))",
+all six categories (micro),ru-en,48,19,0.423,0.457,0.6,0.667,0.143,"(np.float64(0.0), np.float64(0.257))",
+all six categories (micro),tr-en,93,14,0.2,0.062,0.125,0.125,0.062,"(np.float64(0.0), np.float64(0.25))",
+all six categories (micro),zh-en,56,10,0.279,0.0,0.194,0.0,0.194,"(np.float64(0.0), np.float64(0.353))",
+gender,bn-en,82,23,0.93,0.933,0.913,0.913,-0.02,"(np.float64(-0.05), np.float64(0.0))",
+gender,cs-en,90,12,0.917,0.857,0.857,0.828,0.0,"(np.float64(0.0), np.float64(0.0))",
+gender,de-en,42,0,0.0,0.0,0.0,0.0,0.0,"(np.float64(0.0), np.float64(0.0))",descriptive (<10 positives)
+gender,et-en,124,16,1.0,0.667,0.875,0.839,0.208,"(np.float64(0.0), np.float64(0.54))",
+gender,fi-en,132,26,0.926,0.862,0.862,0.862,0.0,"(np.float64(0.0), np.float64(0.0))",
+gender,gu-en,139,11,0.154,0.261,0.273,0.435,0.012,"(np.float64(0.0), np.float64(0.038))",
+gender,kk-en,104,12,0.727,0.444,0.667,0.6,0.222,"(np.float64(-0.015), np.float64(0.667))",
+gender,lt-en,100,19,0.8,0.579,0.55,0.615,-0.029,"(np.float64(-0.083), np.float64(0.0))",
+gender,ru-en,48,8,0.545,0.545,0.545,0.667,0.0,"(np.float64(0.0), np.float64(0.0))",descriptive (<10 positives)
+gender,tr-en,93,5,0.0,0.0,0.25,0.222,0.25,"(np.float64(0.0), np.float64(0.667))",descriptive (<10 positives)
+gender,zh-en,56,3,0.8,0.0,0.0,0.0,0.0,"(np.float64(0.0), np.float64(0.0))",descriptive (<10 positives)

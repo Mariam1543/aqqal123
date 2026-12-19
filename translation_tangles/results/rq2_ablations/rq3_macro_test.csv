@@ -1,0 +1,13 @@
+view,item,value,CI95
+all six categories (micro),B2,0.366,"(np.float64(0.3), np.float64(0.412))"
+all six categories (micro),E1,0.354,"(np.float64(0.273), np.float64(0.401))"
+all six categories (micro),E2,0.414,"(np.float64(0.33), np.float64(0.46))"
+all six categories (micro),E4,0.403,"(np.float64(0.317), np.float64(0.451))"
+all six categories (micro),E2-E1,0.06,"(np.float64(0.027), np.float64(0.092))"
+all six categories (micro),pairs_with_positives,11.0,
+gender,B2,0.68,"(np.float64(0.513), np.float64(0.735))"
+gender,E1,0.515,"(np.float64(0.372), np.float64(0.58))"
+gender,E2,0.579,"(np.float64(0.438), np.float64(0.649))"
+gender,E4,0.598,"(np.float64(0.458), np.float64(0.661))"
+gender,E2-E1,0.064,"(np.float64(0.005), np.float64(0.137))"
+gender,pairs_with_positives,10.0,

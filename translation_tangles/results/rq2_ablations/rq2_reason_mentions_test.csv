@@ -1,0 +1,9 @@
+exp,evidence_given,answers,keyword % (all),keyword % (bias flagged),NER % (all),NER % (bias flagged),similarity % (all),similarity % (bias flagged),evidence/indicator % (all),evidence/indicator % (bias flagged)
+E1,none,1010,0.0,0.0,1.0,2.5,0.0,0.0,0.0,0.0
+E2,kw+ner+sem,1010,0.0,0.0,0.6,1.1,0.1,0.0,0.0,0.0
+E6,kw,1010,0.0,0.0,0.7,1.8,0.0,0.0,0.0,0.0
+E7,ner,1010,0.0,0.0,1.2,2.1,0.0,0.0,0.0,0.0
+E8,sem,1010,0.0,0.0,0.6,1.5,0.0,0.0,0.0,0.0
+E3,ner+sem,1010,0.0,0.0,1.1,1.9,0.0,0.0,0.1,0.4
+E4,kw+sem,1010,0.0,0.0,1.0,2.2,0.0,0.0,0.0,0.0
+E5,kw+ner,1010,0.0,0.0,1.0,1.5,0.0,0.0,0.0,0.0

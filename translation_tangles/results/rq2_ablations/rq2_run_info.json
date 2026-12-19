@@ -1,0 +1,114 @@
+{
+  "judge_model": "gemini-3.6-flash",
+  "thinking_level": "medium",
+  "config_id": "b57ffb02b7",
+  "use_source": true,
+  "experiments_complete": [
+    "E1",
+    "E2",
+    "E6",
+    "E7",
+    "E8",
+    "E3",
+    "E4",
+    "E5"
+  ],
+  "run_order": [
+    "E6",
+    "E7",
+    "E8",
+    "E3",
+    "E4",
+    "E5"
+  ],
+  "stopped": null,
+  "spent_usd_this_run": 4.332,
+  "price_in_out_per_1M": [
+    0.75,
+    3.75
+  ],
+  "n_test": 1010,
+  "small_categories": [
+    "racial",
+    "religious",
+    "social"
+  ],
+  "n_comparisons": 70,
+  "agreement_with_E2": {
+    "E1": 0.908,
+    "E6": 0.921,
+    "E7": 0.921,
+    "E8": 0.927,
+    "E3": 0.931,
+    "E4": 0.932,
+    "E5": 0.928
+  },
+  "reliance_flip_pooled": [
+    {
+      "view": "ALL 6 categories (micro)",
+      "evidence": "keyword",
+      "comparison": "E2 vs E3 (removed from full report)",
+      "decisions": 6060,
+      "changed": 83,
+      "change_rate_%": 1.37,
+      "helpful": 49,
+      "harmful": 34,
+      "net_helpful": 15
+    },
+    {
+      "view": "ALL 6 categories (micro)",
+      "evidence": "keyword",
+      "comparison": "E6 vs E1 (alone vs none)",
+      "decisions": 6060,
+      "changed": 73,
+      "change_rate_%": 1.2,
+      "helpful": 49,
+      "harmful": 24,
+      "net_helpful": 25
+    },
+    {
+      "view": "ALL 6 categories (micro)",
+      "evidence": "NER",
+      "comparison": "E2 vs E4 (removed from full report)",
+      "decisions": 6060,
+      "changed": 76,
+      "change_rate_%": 1.25,
+      "helpful": 32,
+      "harmful": 44,
+      "net_helpful": -12
+    },
+    {
+      "view": "ALL 6 categories (micro)",
+      "evidence": "NER",
+      "comparison": "E7 vs E1 (alone vs none)",
+      "decisions": 6060,
+      "changed": 94,
+      "change_rate_%": 1.55,
+      "helpful": 49,
+      "harmful": 45,
+      "net_helpful": 4
+    },
+    {
+      "view": "ALL 6 categories (micro)",
+      "evidence": "semantic",
+      "comparison": "E2 vs E5 (removed from full report)",
+      "decisions": 6060,
+      "changed": 81,
+      "change_rate_%": 1.34,
+      "helpful": 41,
+      "harmful": 40,
+      "net_helpful": 1
+    },
+    {
+      "view": "ALL 6 categories (micro)",
+      "evidence": "semantic",
+      "comparison": "E8 vs E1 (alone vs none)",
+      "decisions": 6060,
+      "changed": 83,
+      "change_rate_%": 1.37,
+      "helpful": 56,
+      "harmful": 27,
+      "net_helpful": 29
+    }
+  ]
+}

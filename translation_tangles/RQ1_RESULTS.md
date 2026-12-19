@@ -1,6 +1,6 @@
 # RQ1 — Evidence-guided LLM-as-a-Judge: results (all six categories)
 
-Notebook: `notebooks/06_rq1_final.ipynb` (source `notebooks/src/06_rq1_final.py`). Method: `RQ1_METHOD.md`. Raw outputs: `results/rq1_evidence_judge/`.
+Notebook: `notebooks/06_rq1_final.ipynb` (source `notebooks/src/06_rq1_final.py`). Method: `RQ1_METHOD.md`. RQ2 and RQ3: `RQ2_RESULTS.md`. Raw outputs: `results/rq1_evidence_judge/`.
 Judge: `gemini-3.6-flash`, thinking `medium`, temperature 0.1, JSON-schema output, source sentence in the prompt (chosen on dev). Data: the 1,439-pair human-labelled Translation Tangles dataset.
 Split (before any call): 429 dev / 1,010 test pairs, grouped by source/reference, stratified by language pair × Gender label, seed 42. **The test split was judged once.**
 Cost of the whole study ≈ $7.1 (several runs resumed from `judge_raw.jsonl`; no call was paid twice).
