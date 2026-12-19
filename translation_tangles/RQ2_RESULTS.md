@@ -69,7 +69,7 @@ Same judge and frozen settings as RQ1 (`gemini-3.6-flash`, thinking `medium`, te
 
 Per-category reading (confidence intervals are in `rq2_vs_E1_test.csv` and `rq2_leave_one_out_test.csv`):
 * **Gender:** the keyword evidence is what helps. Keyword alone +0.055 (0.013, 0.115) over E1; E4/E5/E6 all land at 0.733–0.737; NER and semantic do not add inside E2 (−0.012, −0.014, not distinguishable from 0).
-* **Sociocultural:** NER is the one place it matters: removing it from E2 loses 0.062 F1 (0.009, 0.125) and 20 more false positives are avoided with it present only as part of the full report. Still far below the paper judge (0.198).
+* **Sociocultural:** NER is the one place it matters: removing it from E2 loses 0.062 F1 (0.009, 0.125) (recall −0.091 without it) while it adds 20 false positives, so NER trades more detections for more false alarms here. Still far below the paper judge (0.198).
 * **Cultural:** no evidence type improves F1 over E1 (all differences between −0.021 and −0.005, within noise). Evidence lowers false positives but also recall.
 * **Religious (descriptive):** keyword removal from E2 costs 0.170 F1 (0.0, 0.293).
 * **Racial, social:** no experiment finds a positive; with 6 and 4 positives nothing can be concluded.
