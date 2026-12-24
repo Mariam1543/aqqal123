@@ -23,7 +23,7 @@ def boot(a):                                  # [B, language pair, 4]
     out = np.zeros((len(IDX), len(LPS), 4))
     for i in range(0, len(IDX), 100): out[i:i + 100] = a[IDX[i:i + 100]].sum(1)
     return out
-def ci(v): return tuple(np.round(np.percentile(v, [2.5, 97.5]), 3))
+def ci(v): return tuple(round(float(x), 3) for x in np.percentile(v, [2.5, 97.5]))
 rows, macro = [], {}
 for view, cats in (("all six categories (micro)", CATS), ("gender", ["gender"])):
     A = {s: counts(cats, s) for s in SYSTEMS}; T = {s: A[s].sum(0) for s in SYSTEMS}; B = {s: boot(A[s]) for s in SYSTEMS}
@@ -44,3 +44,15 @@ R = pd.DataFrame(rows); R.to_csv(os.path.join(RES, "rq3_per_language_pair_test.c
 M = pd.DataFrame([{"view": v, "item": k, "value": x[0] if isinstance(x, tuple) else x, "CI95": x[1] if isinstance(x, tuple) else ""} for (v, k), x in macro.items()])
 M.to_csv(os.path.join(RES, "rq3_macro_test.csv"), index=False)
 pd.set_option("display.width", 220); print(R.to_string(index=False)); print(M.to_string(index=False))
+
+# figure: per-pair F1 (B2, E1, E2) and the E2-E1 change with its 95 % CI
+import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+Rm = R[R.view.str.startswith("all")].reset_index(drop=True); x = np.arange(len(Rm))
+fig, ax = plt.subplots(1, 2, figsize=(13, 4.2))
+for k, (col, lab, c) in enumerate((("F1_B2", "B2 paper judge", "#9aa0a6"), ("F1_E1", "E1 no evidence", "#4c78a8"), ("F1_E2", "E2 with evidence", "#2e8b57"))):
+    ax[0].bar(x + (k - 1) * 0.27, Rm[col], 0.27, label=lab, color=c)
+ax[0].set_xticks(x); ax[0].set_xticklabels(Rm.language_pair, rotation=45); ax[0].set_ylabel("pooled six-category F1 (test)"); ax[0].legend(fontsize=8); ax[0].set_title("F1 per language pair")
+d = Rm["dF1_E2-E1"].values; lo = np.array([c[0] for c in Rm.dF1_CI95]); hi = np.array([c[1] for c in Rm.dF1_CI95])
+ax[1].errorbar(x, d, yerr=[d - lo, hi - d], fmt="o", color="#2e8b57", capsize=4); ax[1].axhline(0, color="#777", lw=1)
+ax[1].set_xticks(x); ax[1].set_xticklabels(Rm.language_pair, rotation=45); ax[1].set_ylabel("F1 change, E2 minus E1 (95 % CI)"); ax[1].set_title("Effect of evidence per language pair")
+plt.tight_layout(); plt.savefig(os.path.join(RES, "rq3_language_pairs.png"), dpi=150)
