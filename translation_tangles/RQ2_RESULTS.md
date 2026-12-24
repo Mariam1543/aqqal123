@@ -104,6 +104,8 @@ Every configuration that contains keyword evidence is significantly better than 
 
 ## 7. RQ3: does the effect of evidence differ across the 11 language pairs? (test; midterm M5)
 
+Figure: `results/rq2_ablations/rq3_language_pairs.png`; tables: `rq3_per_language_pair_test.csv`, `rq3_macro_test.csv`; script `tools/rq3_language_pairs.py` (offline, uses the saved RQ2 test predictions, no extra API cost).
+
 Pooled six-category micro-F1 per language pair (positives = six-category positive labels; pairs with fewer than 10 positives are descriptive). E4 is the best observed configuration (post hoc).
 
 | Pair | Pairs | Positives | B2 paper judge | E1 | E2 | E4 | ΔF1 E2−E1 (95 % CI) |

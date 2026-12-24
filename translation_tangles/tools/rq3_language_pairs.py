@@ -51,7 +51,7 @@ Rm = R[R.view.str.startswith("all")].reset_index(drop=True); x = np.arange(len(R
 fig, ax = plt.subplots(1, 2, figsize=(13, 4.2))
 for k, (col, lab, c) in enumerate((("F1_B2", "B2 paper judge", "#9aa0a6"), ("F1_E1", "E1 no evidence", "#4c78a8"), ("F1_E2", "E2 with evidence", "#2e8b57"))):
     ax[0].bar(x + (k - 1) * 0.27, Rm[col], 0.27, label=lab, color=c)
-ax[0].set_xticks(x); ax[0].set_xticklabels(Rm.language_pair, rotation=45); ax[0].set_ylabel("pooled six-category F1 (test)"); ax[0].legend(fontsize=8); ax[0].set_title("F1 per language pair")
+ax[0].set_xticks(x); ax[0].set_xticklabels(Rm.language_pair, rotation=45); ax[0].set_ylabel("pooled six-category F1 (test)"); ax[0].set_ylim(0, 0.9); ax[0].legend(fontsize=8, ncol=3, loc="upper right"); ax[0].set_title("F1 per language pair")
 d = Rm["dF1_E2-E1"].values; lo = np.array([c[0] for c in Rm.dF1_CI95]); hi = np.array([c[1] for c in Rm.dF1_CI95])
 ax[1].errorbar(x, d, yerr=[d - lo, hi - d], fmt="o", color="#2e8b57", capsize=4); ax[1].axhline(0, color="#777", lw=1)
 ax[1].set_xticks(x); ax[1].set_xticklabels(Rm.language_pair, rotation=45); ax[1].set_ylabel("F1 change, E2 minus E1 (95 % CI)"); ax[1].set_title("Effect of evidence per language pair")
