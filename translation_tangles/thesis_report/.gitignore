@@ -1,0 +1,5 @@
+__pycache__/
+chk/
+r.txt
+figs/*.aux
+figs/*.log

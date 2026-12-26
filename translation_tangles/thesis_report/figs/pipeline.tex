@@ -1,0 +1,27 @@
+\documentclass[border=4pt]{standalone}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\newcommand{\kw}{KW}\newcommand{\ner}{NER}\newcommand{\sem}{SEM}
+\begin{document}
+\scriptsize
+\begin{tikzpicture}[node distance=7mm and 9mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=17mm, text width=3.1cm, inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[box] (in) {\textbf{Input}\\ source $s$, reference $r$, translation $t$\\ (1,439 pairs, 11 X$\rightarrow$EN)};
+\node[box, right=of in] (prep) {\textbf{Data preparation}\\ split first by source/reference group (dev 30\%, test 70\%); human labels hidden};
+\node[box, right=of prep] (ext) {\textbf{Evidence extraction}\\ (from $r$ and $t$ only)\\ \kw: keyword lists\\ \ner: entity differences\\ \sem: stored similarity};
+\node[box, right=of ext] (rep) {\textbf{Evidence report}\\ structured text,\\ hints only, no score\\ fusion};
+\node[box, below=15mm of rep] (judge) {\textbf{LLM judge}\\ same model, same settings\\ A: $s,r,t$ + criteria\\ B: A + evidence report};
+\node[box, left=of judge] (pred) {\textbf{Structured prediction}\\ bias present/absent, categories, short reason (JSON)};
+\node[box, left=of pred, text width=4.6cm] (eval) {\textbf{Evaluation} against held-out human labels: P, R, F1, accuracy, FPR; pooled, per category, any-bias; bootstrap CI, McNemar};
+\draw[arr] (in) -- (prep);
+\draw[arr] (prep) -- (ext);
+\draw[arr] (ext) -- (rep);
+\draw[arr] (rep) -- node[right, align=left] {Condition B\\ only} (judge);
+\draw[arr] (prep.south) -- ([yshift=-5mm]prep.south) -| ([xshift=-10mm]judge.north);
+\node[anchor=north west] at ($(prep.south)+(2mm,-5.5mm)$) {Condition A: the texts go straight to the judge, no report};
+\draw[arr] (judge) -- (pred);
+\draw[arr] (pred) -- (eval);
+\end{tikzpicture}
+\end{document}
