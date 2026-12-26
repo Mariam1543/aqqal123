@@ -57,13 +57,7 @@ Our main findings are as follows. Over all six categories together, the evidence
 
 Fig.~\ref{fig:example} shows a case from the released data in which the heuristic and the human annotator agree on a religious flag, but the judge does not. This is the type of case where we expect evidence to matter.
 
-The main contributions of this paper are the following.
-\begin{enumerate}
-  \item A controlled design that isolates the effect of evidence on an LLM judge (Condition A against Condition B) for all six bias categories of the base framework.
-  \item A structured, text-only evidence report and a leakage-safe data protocol, with the split, the settings and the examples all fixed on a development part.
-  \item A set of eight experiments (E1--E8) that separate the contribution of keyword, entity and semantic evidence, reported pooled and per category with confidence intervals and paired tests.
-  \item A category-wise analysis of the released 1,439-pair data that shows where the base detectors are weak (Section~IV).
-\end{enumerate}
+This paper makes four contributions. First, we design a controlled comparison that isolates the effect of evidence on an LLM judge, with the same judge in two conditions, for all six bias categories of the base framework. Second, we write the evidence as a short, text-only report and protect the evaluation against leakage, with the split, the settings and the examples all fixed on a development part. Third, we run eight experiments (E1--E8) that separate the contribution of keyword, entity and semantic evidence, and we report them pooled and per category, with confidence intervals and paired tests. Fourth, we analyse the released 1,439-pair data category by category, which shows where the base detectors are weak (Section~IV).
 
 The rest of the paper is organized as follows. Section~II reviews related work, including the questions raised during our proposal defense. Section~III gives the notation and describes the base pipeline. Section~IV analyses the released data. Section~V explains our methodology, from data preparation to the judge and the metrics. Section~VI reports the experimental results for the comparison with and without evidence and for the contribution of each evidence type.
 
