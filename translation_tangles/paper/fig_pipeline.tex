@@ -1,0 +1,105 @@
+\documentclass[border=3pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{courier}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds}
+
+% Okabe-Ito colour-blind-safe palette: one colour per stage, orange = what this work adds
+\definecolor{gLine}{HTML}{7F7F7F}  \definecolor{gFill}{HTML}{F1F1F1}
+\definecolor{oLine}{HTML}{E69F00}  \definecolor{oFill}{HTML}{FFF4DC}  \definecolor{oDark}{HTML}{B07800}
+\definecolor{bLine}{HTML}{0072B2}  \definecolor{bFill}{HTML}{DDEBF7}
+\definecolor{eLine}{HTML}{009E73}  \definecolor{eFill}{HTML}{DDF3EA}
+\definecolor{rLine}{HTML}{D55E00}  \definecolor{rFill}{HTML}{FBE5D8}
+
+\newcommand{\hd}[1]{\textbf{#1}}
+\newcommand{\mono}[1]{{\ttfamily\fontsize{5.8}{6.6}\selectfont #1}}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{7}{8}\selectfont,
+  panel/.style={draw=#1, fill=#1!4, rounded corners=4pt, line width=0.8pt},
+  box/.style={draw, rounded corners=2.5pt, align=center, inner sep=2.5pt, line width=0.6pt},
+  gbox/.style={box, draw=gLine, fill=gFill},
+  obox/.style={box, draw=oLine, fill=oFill},
+  bbox/.style={box, draw=bLine, fill=bFill},
+  ebox/.style={box, draw=eLine, fill=eFill},
+  rbox/.style={box, draw=rLine, fill=rFill, dashed},
+  arr/.style={-{Stealth[length=1.8mm,width=1.4mm]}, line width=0.8pt, draw=black!75},
+  badge/.style={circle, fill=#1, text=white, inner sep=0pt, minimum size=4.4mm, font=\fontsize{7}{8}\selectfont\bfseries},
+  lab/.style={font=\fontsize{6}{7}\selectfont\itshape, text=black!70}]
+
+% ---------------------------------------------------------------- panels
+\begin{scope}[on background layer]
+  \node[panel=gLine, minimum width=3.9cm, minimum height=7.6cm, anchor=south west] (P1) at (0,0) {};
+  \node[panel=oLine, minimum width=4.9cm, minimum height=7.6cm, anchor=south west] (P2) at (4.2,0) {};
+  \node[panel=bLine, minimum width=5.0cm, minimum height=7.6cm, anchor=south west] (P3) at (9.4,0) {};
+  \node[panel=eLine, minimum width=5.0cm, minimum height=7.6cm, anchor=south west] (P4) at (14.7,0) {};
+\end{scope}
+\node[badge=gLine] at (0.45,7.15) {1};  \node[anchor=west] at (0.72,7.15) {\hd{Data preparation}};
+\node[badge=oDark] at (4.65,7.15) {2};  \node[anchor=west] at (4.92,7.15) {\hd{Evidence extraction}};
+\node[badge=bLine] at (9.85,7.15) {3};  \node[anchor=west] at (10.12,7.15) {\hd{LLM-as-a-Judge}};
+\node[badge=eLine] at (15.15,7.15) {4}; \node[anchor=west] at (15.42,7.15) {\hd{Evaluation}};
+\node[lab, anchor=east] at (3.75,7.15) {split first};
+\node[lab, anchor=east] at (8.95,7.15) {new in this work};
+
+% ---------------------------------------------------------------- panel 1
+\node[gbox, minimum width=3.5cm, minimum height=1.05cm] (d1) at (1.95,5.8)
+  {\hd{Released dataset} [10]\\ 1,439 pairs $\cdot$ 11 X$\rightarrow$EN pairs\\ source $s$ $\cdot$ reference $r$ $\cdot$ translation $t$};
+\node[gbox, minimum width=3.5cm, minimum height=1.0cm] (d2) at (1.95,4.25)
+  {\hd{Group and split}\\ pairs sharing a source or a\\ reference stay together; seed 42};
+\node[gbox, minimum width=1.65cm, minimum height=0.95cm] (dev) at (1.1,2.7) {\hd{Dev} 429\\ settings,\\ examples};
+\node[gbox, minimum width=1.65cm, minimum height=0.95cm, line width=1.1pt] (test) at (2.8,2.7) {\hd{Test} 1,010\\ scoring\\ only};
+\draw[arr] (d1) -- (d2);
+\draw[arr] (d2.south) -- ++(0,-0.2) -| (dev.north);
+\draw[arr] (d2.south) -- ++(0,-0.2) -| (test.north);
+\node[lab, align=left, anchor=north west] at (0.3,1.85) {stratified by language pair\\ and gender label; no source\\ or reference in both parts};
+
+% ---------------------------------------------------------------- panel 2
+\node[obox, minimum width=4.5cm, minimum height=0.7cm] (kw) at (6.65,6.15)
+  {\hd{KW} keyword lists \mono{(5 categories)}\\[-0.2mm] \mono{word in $t$, not in $r$}};
+\node[obox, minimum width=4.5cm, minimum height=0.7cm] (ner) at (6.65,5.3)
+  {\hd{NER} spaCy entities\\[-0.2mm] \mono{new in $t$ $\rightarrow$ category (Table 7)}};
+\node[obox, minimum width=4.5cm, minimum height=0.7cm] (sem) at (6.65,4.45)
+  {\hd{SEM} similarity\\[-0.2mm] \mono{stored cosine sim($t$, $r$), used as is}};
+\node[obox, minimum width=4.5cm, minimum height=2.15cm, align=left, line width=1.1pt] (rep) at (6.65,2.3)
+  {\hd{Evidence report} \mono{(plain text)}\\[0.8mm]
+   \mono{[Keyword] 'jesus' in t, not in r}\\[-0.4mm]
+   \mono{[Entity] 'Jesus' (PERSON) -> gender?}\\[-0.4mm]
+   \mono{[Semantic] cosine = 0.719}\\[0.6mm]
+   \mono{Use a hint only if the texts agree.}};
+\draw[arr] (kw.south) -- (ner.north);
+\draw[arr] (ner.south) -- (sem.north);
+\draw[arr] (sem.south) -- node[lab, right, xshift=0.5mm] {hints, no score} (rep.north);
+
+% ---------------------------------------------------------------- panel 3
+\node[obox, minimum width=4.6cm, minimum height=1.5cm, line width=1.1pt] (pb) at (11.9,5.35)
+  {\hd{Condition B} (E2--E8)\\ definitions $\cdot$ 8 examples $\cdot$ $s$, $r$, $t$\\ \textbf{+ evidence report}\\ \mono{(any subset of KW, NER, SEM)}};
+\node[bbox, minimum width=4.6cm, minimum height=1.15cm] (judge) at (11.9,3.45)
+  {\hd{LLM judge}: Gemini 3.6 Flash\\ temperature 0.1 $\cdot$ thinking medium\\ JSON response schema};
+\node[gbox, minimum width=4.6cm, minimum height=1.3cm] (pa) at (11.9,1.5)
+  {\hd{Condition A} (E1)\\ same definitions and examples\\ $s$, $r$, $t$ \;\textbf{without} evidence report};
+\draw[arr] (pb.south) -- (judge.north);
+\draw[arr] (pa.north) -- (judge.south);
+% evidence report -> condition B
+\draw[arr] (rep.east) -- (9.25,2.3) -- (9.25,5.35) -- (pb.west);
+% test pairs -> condition A (they bypass the evidence stage)
+\draw[arr] (test.south) -- (2.8,0.45) -- (9.0,0.45) -- (9.0,1.5) -- (pa.west);
+\node[lab, anchor=south west] at (4.45,0.52) {Condition A: the texts go straight to the judge, no report};
+
+\node[lab, align=center] at (11.9,6.5) {same model, settings, definitions and examples\\ in both conditions; only the report differs};
+
+% ---------------------------------------------------------------- panel 4
+\node[gbox, minimum width=4.6cm, minimum height=1.25cm] (out) at (17.2,5.55)
+  {\hd{Structured answer}\\ \mono{reasons, bias\_detected}\\[-0.2mm] \mono{detected\_biases $\subseteq$ six categories}};
+\node[ebox, minimum width=4.6cm, minimum height=2.4cm] (ev) at (17.2,3.2)
+  {\hd{Scoring} (test split)\\ precision, recall, F1, accuracy, FPR\\ pooled $\cdot$ per category $\cdot$ any-bias\\ bootstrap 95\% CI, exact McNemar\\[0.7mm]
+   \hd{RQ1}: E2 vs E1 \;\;\hd{RQ2}: E1--E8\\ reference rows: released B1, B2};
+\node[rbox, minimum width=4.6cm, minimum height=1.0cm] (hl) at (17.2,1.0)
+  {\hd{Human labels} (released file)\\ used only here, never in a prompt};
+\draw[arr] (judge.east) -- (14.55,3.45) -- (14.55,5.55) -- (out.west);
+\draw[arr] (out.south) -- (ev.north);
+\draw[arr, draw=rLine] (hl.north) -- (ev.south);
+
+\end{tikzpicture}
+\end{document}

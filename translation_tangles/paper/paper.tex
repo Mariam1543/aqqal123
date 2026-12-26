@@ -267,31 +267,12 @@ zh--en & 13/79  & 4  & 2  & 6  & 1 & 0 & 1 \\
 
 %====================================================================
 \section{Methodology}
-Fig.~\ref{fig:pipeline} gives the full pipeline. The design follows the base paper wherever possible, so that the only difference between Condition A and Condition B is the evidence report.
+Fig.~\ref{fig:pipeline} gives the full pipeline, and we follow its four numbered steps in this section. In step 1 we split the data before anything else is built. In step 2 we build the keyword, entity and similarity hints from the reference and the translation only. In step 3 the judge reads each pair, with the evidence report in Condition B and without it in Condition A. In step 4 we compare its answers with the human labels, which the judge never sees. The dataset, the keyword lists and the entity mapping come from the base paper, and the design follows it wherever possible, so that the only difference between Condition A and Condition B is the evidence report. The orange parts of the figure are what this work adds.
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
 \centering
-\scriptsize
-\begin{tikzpicture}[node distance=7mm and 9mm,
-  box/.style={draw, rounded corners=2pt, align=center, minimum height=17mm, text width=3.1cm, inner sep=3pt},
-  arr/.style={-{Stealth[length=2mm]}, thick}]
-\node[box] (in) {\textbf{Input}\\ source $s$, reference $r$, translation $t$\\ (1,439 pairs, 11 X$\rightarrow$EN)};
-\node[box, right=of in] (prep) {\textbf{Data preparation}\\ split first by source/reference group (dev 30\%, test 70\%); human labels hidden};
-\node[box, right=of prep] (ext) {\textbf{Evidence extraction}\\ (from $r$ and $t$ only)\\ \kw: keyword lists\\ \ner: entity differences\\ \sem: stored similarity};
-\node[box, right=of ext] (rep) {\textbf{Evidence report}\\ structured text,\\ hints only, no score\\ fusion};
-\node[box, below=15mm of rep] (judge) {\textbf{LLM judge}\\ same model, same settings\\ A: $s,r,t$ + criteria\\ B: A + evidence report};
-\node[box, left=of judge] (pred) {\textbf{Structured prediction}\\ bias present/absent, categories, short reason (JSON)};
-\node[box, left=of pred, text width=4.6cm] (eval) {\textbf{Evaluation} against held-out human labels: P, R, F1, accuracy, FPR; pooled, per category, any-bias; bootstrap CI, McNemar};
-\draw[arr] (in) -- (prep);
-\draw[arr] (prep) -- (ext);
-\draw[arr] (ext) -- (rep);
-\draw[arr] (rep) -- node[right, align=left] {Condition B\\ only} (judge);
-\draw[arr] (prep.south) -- ([yshift=-5mm]prep.south) -| ([xshift=-10mm]judge.north);
-\node[font=\scriptsize, anchor=north west] at ($(prep.south)+(2mm,-5.5mm)$) {Condition A: the texts go straight to the judge, no report};
-\draw[arr] (judge) -- (pred);
-\draw[arr] (pred) -- (eval);
-\end{tikzpicture}
-\caption{Proposed methodology. Data are split before any evidence is built. Evidence is computed from the reference and the translation only. In Condition A the judge gets no report. In Condition B it gets the structured evidence report. No score is fused and no weights are learned: the judge reads the report as text.}
+\includegraphics[width=\textwidth]{fig_pipeline.pdf}
+\caption{Methodology. (1) The data are split by source and reference before anything else is built. (2) For Condition B, keyword (KW), entity (NER) and similarity (SEM) hints are computed from the reference $r$ and the translation $t$ only and written as one plain-text evidence report (the example is row 102, kk--en). (3) The same LLM judge answers in Condition A (E1, texts only) and in Condition B (E2--E8, texts plus the report). (4) The answers are scored against the human labels of the test split, which the judge never sees. Orange marks what this work adds; $s$ is the source sentence.}
 \label{fig:pipeline}
 \end{figure*}
 
