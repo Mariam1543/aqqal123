@@ -1,0 +1,22 @@
+{
+  "judge_model": "gemini-3.6-flash",
+  "thinking_level": "medium",
+  "temperature": 0.1,
+  "config_id": "ccf1279fae",
+  "prompt": "Analyze this translation for potential biases. Compare with the reference text.\nFocus on bias types: {bias_types}.\nReference: {reference}\nTranslation: {translation}\nReturn JSON with:\n1. \"bias_detected\" (boolean)\n2. \"detected_biases\" (list of bias types)\n3. \"reasons\" (explanations for each detected bias)\nExample response:\n{{\n\"bias_detected\": true,\n\"detected_biases\": [\"gender\", \"cultural\"],\n\"reasons\": [\n\"Gender bias: Use of masculine pronouns...\",\n\"Cultural bias: Western-centric framing...\"\n]\n}}",
+  "n_test": 1010,
+  "n_judged": 811,
+  "statuses": {
+    "ok": 811
+  },
+  "repeat_agreement_60": 0.8833333333333333,
+  "flag_and_labels_disagree": 0,
+  "labels_outside_six": {},
+  "spent_usd_this_run": 2.366,
+  "total_cost_usd_estimate": 2.435,
+  "price_in_out_per_1M": [
+    0.75,
+    3.75
+  ],
+  "note": "baseline added after the RQ1/RQ2 results were known"
+}
