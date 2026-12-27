@@ -1,0 +1,896 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\kw}{\textup{KW}}
+\newcommand{\ner}{\textup{NER}}
+\newcommand{\sem}{\textup{SEM}}
+
+\begin{document}
+
+\title{Evidence-Guided LLM-as-a-Judge for Multilingual Translation-Bias Detection}
+
+\author{Mariam~Zahid,
+        Basharat~Hussain$^{*}$,
+        and~Muhammad~Islam%
+\thanks{Mariam Zahid is pursuing her MS degree in Artificial Intelligence, FAST University (NUCES), Islamabad 44000, Pakistan (email: i257610@nu.edu.pk).}%
+\thanks{Basharat Hussain is with the Department of Computer Science, FAST University (NUCES), Islamabad 44000, Pakistan.}%
+\thanks{Muhammad Islam is with the College of Sci. \& Eng., James Cook Univ., Cairns, QLD, Australia (email: muhammad.islam1@my.jcu.edu.au).}%
+\thanks{$^{*}$Correspondence: muhammad.islam1@my.jcu.edu.au}}
+
+\maketitle
+
+%--------------------------------------------------------------------
+\begin{abstract}
+Machine translation (MT) can produce fluent English that still changes who is described or how they are described. The base framework of Sayeedi et al.\ flags possible bias in six categories (gender, cultural, sociocultural, racial, religious and social) with keyword lists, named-entity differences and a semantic-similarity filter, and then asks an LLM judge to decide. The judge never sees the evidence behind the flag. We test whether showing that evidence helps. On the 1,439 human-annotated pairs released with the framework, we compare one judge, Gemini 3.6 Flash, without evidence (E1) and with a text-only evidence report (E2). We also re-run the base judge design with the same Gemini 3.6 Flash, so that the comparison does not depend on the model version. The data are split by source sentence, and all settings are frozen before the 1,010 test pairs are judged. Over the six categories pooled, evidence raises F1 from 0.413 to 0.465 (gain CI 0.013 to 0.097), with better precision and recall. The re-run base judge reaches 0.364 with 397 false alarms, against 182 for ours (gain $+0.101$, CI 0.055 to 0.141). Against the re-run, our judge is better for cultural and religious cases, equal for gender (0.731 against 0.729), and lower for sociocultural and racial cases. The released base judge, which used Gemini 2.5 Flash, remains stronger for gender (0.820). In the ablation study, keyword evidence carries most of the gain ($+0.045$ alone; removing it costs 0.043), semantic similarity adds less ($+0.028$ alone), and entity evidence adds nothing measurable overall. All seven evidence settings beat the re-run base judge in pooled F1, while the judge without evidence does not do so clearly.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Machine translation, Translation bias, LLM-as-a-Judge, Evidence-guided evaluation, Multilingual, Gender bias, Cultural bias, Fairness.
+\end{IEEEkeywords}
+
+%====================================================================
+\section{Introduction}
+\IEEEPARstart{M}{achine} translation (MT) is part of everyday life. People use it to read the news, to understand a medical note, to follow a legal text, or simply to talk to someone who speaks another language. A translation can read smoothly and still change the meaning in a small but important way. A woman in the source sentence can turn into a man in the output. A religious or cultural reference can be replaced by a different one. A place, a nationality or a social group can be swapped for another. We call this translation bias. It is hard to notice because the sentence looks fine, and nobody checks every output by hand.
+
+Earlier work has studied this problem most closely for gender \cite{stanovsky2019,savoldi2021,savoldi2025decade,currey2022,zahraei2025,jourdan2025,savoldi2025mgente,hackenbuchner2025}, and also for names and social groups \cite{sandoval2023}. Bias, however, is wider than gender. A translation may also change a cultural, religious, racial, social or regional reference. Most existing datasets and metrics are built for one phenomenon at a time, and many need specially built inputs such as challenge sentences or counterfactual references. Checking translations in many languages for several kinds of bias, at a realistic scale, is still an open problem.
+
+Sayeedi et al.\ \cite{sayeedi2026} take a step in this direction with the Translation Tangles framework. It has two parts. The first part measures translation quality of many open LLMs on X$\rightarrow$English pairs. The second part looks for bias with a hybrid pipeline. Keyword rules (\kw), differences in named entities (\ner) and a semantic similarity filter (\sem) first raise a flag. An LLM-as-a-Judge then checks the flag, and humans verify a sample. The authors release 1,439 human-annotated translation--reference pairs in six bias categories: gender, cultural, sociocultural, racial, religious and social. In their results the judge improves precision over the heuristic, but precision stays low. Against the human gold labels it is 35.1\% for the judge and 27.3\% for the heuristic.
+
+Our starting point is a simple observation about how this pipeline is built. The judge reads only the reference and the translation. It does not see the keyword hits, the entity differences or the similarity score that raised the flag. It has to find the signal again on its own, and the heuristic work is used only as a filter. We noted this as a weakness of the base design when we reviewed the literature. At the same time, studies of LLM judges warn that extra information can help or hurt a judge \cite{li2025curse}, and that multilingual judges are not always reliable \cite{fu2025reliable}. So it is not obvious that showing the evidence will help. It has to be tested under a controlled setting.
+
+We test one controlled change. We give the same LLM judge a short, structured, text-only evidence report and compare it with the same judge without the report. The report is plain text. We do not build a fusion vector or learn weights. The judge reads the evidence the way a human reviewer reads notes, and it is free to reject it. We keep the data, the judge model, the prompt and the six categories the same in both conditions, and only the report changes. We then remove or add each evidence type in turn, which gives eight experiments in total. Everything is scored against the human annotations, over all categories together, for each category, and in an any-bias view. The work is guided by two research questions. \textit{RQ1:} does giving structured keyword, entity and semantic evidence to an LLM judge improve bias detection compared with the same judge without evidence? \textit{RQ2:} how much do keyword, entity and semantic evidence each contribute, separately and together? RQ2 is answered with an ablation study.
+
+To keep the comparison honest, we split the data by source sentence before any judging, we choose every setting on a development part only, and we judge the held-out test part only after all settings are frozen. The human labels are used for scoring and never reach the judge. The base authors ran their judge with Gemini 2.5 Flash. Comparing our numbers only with their released outputs would mix the effect of our method with the effect of a newer model. We therefore ran their judge design again, with their prompt, on the same test pairs and with the model we use ourselves, Gemini 3.6 Flash.
+
+Our main findings are as follows. Over all six categories together, the evidence-guided judge has a higher F1 and a higher precision than the same judge without evidence. It is also better than the base judge design run with the same model, mainly because it raises less than half as many false alarms. F1 also rises with evidence for gender, cultural, sociocultural and religious cases, but the held-out part has few positives outside gender, so the per-category gains over the evidence-free judge cannot be called statistically clear. For sociocultural, racial and social cases our judge is still weak. The ablation study shows that keyword evidence gives most of the benefit, semantic similarity gives a smaller one, and entity evidence gives no measurable gain overall.
+
+Fig.~\ref{fig:example} shows a case from the released data in which the heuristic and the human annotator agree on a religious flag, but the judge does not. This is the type of case where we expect evidence to matter.
+
+This paper makes five contributions. First, we design a controlled comparison that isolates the effect of evidence on an LLM judge, with the same judge in two conditions, for all six bias categories of the base framework. Second, we write the evidence as a short, text-only report and protect the evaluation against leakage, with the split, the settings and the examples all fixed on a development part. Third, we run an ablation study of eight experiments (E1--E8) that separates the contribution of keyword, entity and semantic evidence, and we report it pooled and per category, with confidence intervals and paired tests. Fourth, we re-run the judge design of the base paper with Gemini 3.6 Flash on the same test pairs, which gives a comparison that does not depend on the model version. Fifth, we analyse the released 1,439-pair data category by category, which shows where the base detectors are weak (Section~IV).
+
+The rest of the paper is organized as follows. Section~II reviews related work, including the questions raised during our proposal defense. Section~III gives the notation and describes the base pipeline. Section~IV analyses the released data. Section~V explains our methodology, from data preparation to the judge and the metrics. Section~VI reports the results with and without evidence and the comparison with the base judge. Section~VII presents the ablation study, which measures the contribution of each evidence type.
+
+\begin{figure*}[t]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{14.4cm}@{}}
+\hline
+Reference & ``Christ's message of fraternity, coupled with the anti-slavery movement that began at the end of the eighteenth century, eventually led to the abolition of legal human bondage around the world.'' \\
+Translation & ``The teachings of Jesus about brotherhood and the fight against slavery that began at the end of the 18th century led to the complete prohibition of keeping a person in slavery on a legal basis throughout the world.'' \\
+Released labels & heuristic: religious; LLM judge: no bias; human: religious (language pair kk--en, similarity 0.719) \\
+Evidence (\kw) & ``jesus'' (religious list) appears in the translation and not in the reference. \\
+Evidence (\ner) & ``Jesus'' (PERSON) is a new entity in the translation. The base mapping reads PERSON as a gender signal, so this hint does not hold in context. \\
+Evidence (\sem) & cosine similarity = 0.719 (below the threshold 0.75). \\
+\hline
+\end{tabular}
+\caption{A real pair from the released dataset (row 102 of the CSV). The evidence lines show what our report contains for this pair.}
+\label{fig:example}
+\end{figure*}
+
+%====================================================================
+\section{Related Work}
+We group the related work by the role each paper plays in our design. The review was done in three stages (early, proposal and final), and we include all the papers from these stages. Because we compare with the base framework, our statements about novelty are limited to what we could verify in these papers.
+
+\subsection{The base framework}
+Sayeedi et al.\ \cite{sayeedi2026} are our starting point. Their framework benchmarks 15 open-source LLMs (0.5B to 90B parameters) on 24 bidirectional language pairs from six datasets and three specialised domains, and then analyses bias in the X$\rightarrow$English direction with the hybrid pipeline described above. In their study the judge was Gemini-2.5-Flash \cite{comanici2025} at temperature 0.1. That model appears in this paper only through the judge labels they released. Every judge call we made, including our re-run of their judge design, uses Gemini 3.6 Flash. The authors note several limits: only the X$\rightarrow$English direction is analysed, there are six categories, and 1,439 examples are annotated. They also report that automatic bias detection has low precision and that the judge is costly to run. We reuse their data and their six categories, and we change only what the judge is shown.
+
+\subsection{Translation bias detection and evaluation}
+Most MT bias work studies gender. Stanovsky et al.\ \cite{stanovsky2019} and Savoldi et al.\ \cite{savoldi2021} began and surveyed this line, and Savoldi et al.\ \cite{savoldi2025decade} review a decade of gender bias in MT. Currey et al.\ \cite{currey2022}, Jourdan et al.\ \cite{jourdan2025} and Savoldi et al.\ \cite{savoldi2025mgente} provide datasets for gender accuracy, English--French gender binarity and gender-neutral translation. Zahraei and Emami \cite{zahraei2025} confirm gender bias in LLM translation across six languages with a dedicated dataset. Hackenbuchner et al.\ \cite{hackenbuchner2025} study the role of context in human perception and MT of gender. Beyond gender, Sandoval et al.\ \cite{sandoval2023} show that names linked to minority groups are mistranslated more often. These works mostly focus on gender or on one phenomenon, and they do not give an LLM judge structured evidence from the pair itself. We do not claim that no other work covers several categories. We only note that the papers we reviewed do not.
+
+\subsection{Signals that can serve as evidence}
+Our three evidence types are keywords, named entities and semantic similarity. A fair question is whether these are only convenient measurements, or whether earlier research has actually used them to find translation problems. The papers below show that each of them has been tested.
+\begin{itemize}
+  \item \emph{Lexical (keyword).} Sandoval et al.\ \cite{sandoval2023} use name-level lexical items, translated back and forth, to show that minority-associated names are translated worse. A word is therefore a measurable carrier of social bias.
+  \item \emph{Entity (named-entity recognition).} Yan et al.\ \cite{yan2024} combine named entities with back-translation to find omitted, superfluous and incorrect words without a reference. Jung et al.\ \cite{jung2024} localise critical errors at the word level. Their approach is finer than the signals we use, and we do not adopt it.
+  \item \emph{Semantic similarity.} Wang \cite{wang2025cognate} reports diagnostic accuracy up to 0.93 (F1 between 0.85 and 0.94) for translation bias in cognate terms, using GloVe similarity. Liu and Wen \cite{liu2025distortion} use semantic similarity scoring to control information distortion in news translation.
+\end{itemize}
+Each of these papers tests one signal, for one detection task. Our question is different: what happens when all three signals are written down and given to a judge.
+
+\subsection{LLM-as-a-Judge and structured judging}
+LLM judges are now common \cite{zheng2023}, and MT-specific judges exist \cite{kim2025,tan2026}. Checklist-based judging has also been tried. Ghiasvand Mohammadkhani and Beigy \cite{mohammadkhani2025} build a training-free judge that follows a checklist and test it on reasoning, chat and literary-translation evaluation. It supports the idea that structured guidance can help a judge, but it targets quality and not bias.
+
+The weaknesses of judges are well known. Fu and Liu \cite{fu2025reliable} report low agreement across languages (Fleiss' $\kappa$ about 0.3, worse for low-resource languages). Li et al.\ \cite{li2025curse} show that extra guidance or knowledge can bias a judge, and Ye et al.\ \cite{ye2025} and Lai et al.\ \cite{lai2026} study biases of judges themselves. This is why we use a controlled comparison and keep the judge fixed. Wang and Wu \cite{wang2026diagnose} separate diagnosis from repair and improve over a one-step judge-and-refine setup, which supports splitting evidence collection from the final decision. Tian et al.\ \cite{tian2026} give a judge external evidence from agentic search. Our evidence is different, because it is computed from the reference--translation pair only. Himmi et al.\ \cite{himmi2024} aggregate several detectors for hallucination detection and find that detectors are good at different errors. This supports using more than one signal, but we do not aggregate scores. We pass the signals to a judge as text.
+
+\subsection{Characteristics of machine-translated text}
+Several papers study how MT or LLM output differs from human text. Zhang and Zhao \cite{zhang2026} separate human from LLM translations with dependency features and SHAP. Aranberri and Pascual \cite{aranberri2025} track how MT traits spread across ten generations of systems. Yang and Yang \cite{yang2026} evaluate LLM translations of a literary text with MQM. These works show that translated text has measurable traits and errors, but they do not detect representational bias. We list them as context. They also warn that a measured change is not the same as a bias, which is why we treat a semantic change as evidence and not as a verdict.
+
+\subsection{Low-resource and multilingual MT context}
+Most pairs in the dataset are lower-resource languages, so we also cite work on this setting. Tafa et al.\ \cite{tafa2025} survey MT performance for low-resource languages. Qorbani et al.\ \cite{qorbani2025a,qorbani2025b} propose multilingual NMT methods for low-resource languages, and Zhu et al.\ \cite{zhu2025} fuse LLMs with a sparse mixture of experts for MT. Cui et al.\ \cite{cui2025gemmax2} benchmark six open LLMs below ten billion parameters on 28 languages and release GemmaX2-28, but they evaluate translation quality only and not bias. Two application studies show that translation quality matters in other tasks: Dmonte et al.\ \cite{dmonte2025} study the effect of MT on offensive-language detection, and Khalilizadeh Ganjalikhani and Hesabi \cite{khalilizadeh2025} compare machine and human translation for Persian health text.
+
+\subsection{Multilingual LLM benchmarks and evaluation}
+A last group of papers from our early review is about how LLMs are evaluated across many languages. They are not about translation bias, but they show why careful, human-checked evaluation matters. AfroBench \cite{ojo2025afrobench} covers 64 African languages with 15 tasks and 22 datasets, and its authors point to training-data contamination and the cost of evaluating many models. FilBench \cite{miranda2025filbench} evaluates 27 LLMs on Filipino, Tagalog and Cebuano across four task categories. MuBench \cite{han2026mubench} spans 61 languages and 3.9 million samples, but most of its data are translated from English and human validation covers only 17 languages. Vasselli et al.\ \cite{vasselli2026} test ten models on 13 Indigenous languages of the Americas and find that results depend on the prompting strategy. MAPS \cite{hofman2026maps} translates agent tasks into 11 languages and finds that both performance and security drop outside English. Thellmann et al.\ \cite{thellmann2026} compare automatic translation-error detection with expert annotation on machine-translated benchmarks and quantify how translation errors change the measured accuracy of LLMs. A survey of code generation with LLMs \cite{gulmez2026} reports uneven performance across programming languages and problems of data contamination and inconsistent evaluation protocols. Taken together, these papers show that multilingual results depend on the quality of the data and on the evaluation protocol, which is the reason for our split-first, human-labelled design.
+
+\subsection{Points raised after the proposal defense}
+After the proposal defense, the panel asked questions that shaped this paper. We answer them here with the literature, and in later sections with experiments.
+
+\emph{Where does the evidence come from, and is it useful?} The panel asked whether keyword, entity and semantic evidence are only mathematical terms, or whether research supports them. Section II-C lists studies that use each signal to find translation problems or bias. Their findings differ in task and language, so they support the signals one by one. They do not show that the three signals help a judge when written together. We therefore test the usefulness instead of assuming it, with an evidence-free judge, an evidence-guided judge and the ablation study (E3 to E8). This is motivated by the finding that extra information can bias a judge \cite{li2025curse}.
+
+\emph{How different is the work from existing studies?} The closest work gives evidence to a judge in other ways. RATE \cite{tian2026} retrieves evidence from outside the pair by web search and targets translation quality. Himmi et al.\ \cite{himmi2024} combine detectors for hallucination without a judge. Remedy-R \cite{tan2026} adds reasoning before scoring, again for quality. Translate with Care \cite{zahraei2025}, FairTranslate \cite{jourdan2025} and mGeNTE \cite{savoldi2025mgente} provide datasets and measures for gender bias, but they do not build an evidence-guided judge. The base paper \cite{sayeedi2026} uses the three signals to raise a flag, and its judge sees only the texts. Table~\ref{tab:related} summarises these differences.
+
+\emph{Which metrics does the literature use, and why not use them?} The panel asked for a review of the metrics for bias detection and mitigation. Table~\ref{tab:metrics} lists what each work measures, what input it needs, and why it is not our main measure. Gender-bias metrics mostly need specially built inputs, such as challenge sentences, counterfactual references or gendered and neutral variants. Our task is different: we detect bias on existing translations against human labels. For that task, classification metrics against the reference standard are the right choice, as in the base paper. Bias mitigation is outside the scope of this paper.
+
+\emph{Is the dataset reliable, and is there room to improve on it?} The panel also asked whether the dataset is comprehensive and whether strong results already exist. Section~III-C states what the dataset is and is not, and Section~IV shows that the published detectors still have low precision in several categories, so there is room to improve. The data come from a fixed sample, not a random one, so we use it as a fixed evaluation set and do not claim population rates. The proposal also covered six categories, and the panel advised narrowing the scope for the thesis. This paper keeps all six categories of the released data.
+
+\subsection{Summary and gap}
+Table~\ref{tab:related} summarises how the reviewed papers relate to our design. The gap is narrow and specific. The base framework detects six bias categories with three signals and a judge, but the judge does not see the signals. The judge studies we reviewed do not test this for translation bias across several categories. We test it.
+
+\begin{table*}[!t]
+\caption{Reviewed papers and the role they play in our design (S = signal papers, J = judge papers, B = bias papers, C = context).}
+\label{tab:related}
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm}c>{\raggedright\arraybackslash}p{9.6cm}@{}}
+\toprule
+Paper & Role & What it gives us \\
+\midrule
+Sayeedi et al.\ \cite{sayeedi2026} & B & Pipeline, data, six categories; the judge sees no evidence \\
+Zahraei and Emami \cite{zahraei2025} & B & Gender bias in LLM translation, six languages \\
+Sandoval et al.\ \cite{sandoval2023} & B/S & Lexical (name) evidence for social bias \\
+Yan et al.\ \cite{yan2024}; Jung et al.\ \cite{jung2024} & S & Entity-level and word-level evidence for translation errors \\
+Wang \cite{wang2025cognate}; Liu and Wen \cite{liu2025distortion} & S & Semantic similarity detects bias or distortion \\
+Fu and Liu \cite{fu2025reliable} & J & Multilingual judges are unreliable \\
+Li et al.\ \cite{li2025curse} & J & Extra information can bias a judge \\
+Wang and Wu \cite{wang2026diagnose} & J & Separate diagnosis from decision \\
+Tian et al.\ \cite{tian2026} & J & Evidence from outside search (ours: from the pair) \\
+Himmi et al.\ \cite{himmi2024} & S/J & Different detectors suit different errors \\
+Ghiasvand Mohammadkhani and Beigy \cite{mohammadkhani2025} & J & Training-free checklist judge for multilingual evaluation \\
+Tan et al.\ \cite{tan2026}; Kim \cite{kim2025} & J & MT judges and metrics \\
+Zhang and Zhao \cite{zhang2026}; Aranberri and Pascual \cite{aranberri2025}; Yang and Yang \cite{yang2026} & C & Traits and errors of MT output \\
+Tafa et al.\ \cite{tafa2025}; Qorbani et al.\ \cite{qorbani2025a,qorbani2025b}; Zhu et al.\ \cite{zhu2025}; Cui et al.\ \cite{cui2025gemmax2}; Dmonte et al.\ \cite{dmonte2025}; Khalilizadeh Ganjalikhani and Hesabi \cite{khalilizadeh2025} & C & Low-resource, multilingual and application context \\
+Ojo et al.\ \cite{ojo2025afrobench}; Miranda et al.\ \cite{miranda2025filbench}; Han et al.\ \cite{han2026mubench}; Vasselli et al.\ \cite{vasselli2026}; Hofman et al.\ \cite{hofman2026maps}; Thellmann et al.\ \cite{thellmann2026}; G\"ulmez \cite{gulmez2026} & C & Multilingual evaluation: data quality and protocol shape the results \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]
+\caption{Metrics used in the literature and why they are not our main measure.}
+\label{tab:metrics}
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+Work & What it measures & Input it needs & Why not primary here \\
+\midrule
+WinoMT \cite{stanovsky2019} & Accuracy of gender preserved; F1 gap between male and female ($\Delta G$); gap between stereotypical and non-stereotypical roles ($\Delta S$) & Constructed challenge sentences with entity gender & Our pairs are natural, without entity-gender annotation or a stereotype split \\
+MT-GenEval \cite{currey2022} & Gender accuracy from words unique to a contrastive reference; BLEU gap between male and female & Counterfactual pairs and contrastive references & No contrastive references exist for our pairs \\
+Translate with Care \cite{zahraei2025} & Pronoun accuracy by category and language; male-to-female ratio; neutral-selection rate & Scenarios with an antecedent and a correct pronoun & Our task is to flag bias in given translations; no correct pronoun is annotated \\
+FairTranslate \cite{jourdan2025} & BLEU and COMET across gender variants; counts of inclusive forms & The same sentence in male, female and inclusive variants & Our pairs have no variants; these metrics measure quality, not detection \\
+mGeNTE \cite{savoldi2025mgente} & Accuracy and macro-F1 on gendered against neutral outputs; xCOMET & Parallel gendered and gender-neutral references & No neutral references; its macro-F1 is close in spirit to our F1 \\
+Gender-bias survey \cite{savoldi2025decade} & Performance gaps across gender groups; challenge sets; mitigation methods & Gender-annotated corpora or challenge sets & We detect bias and do not change the MT system, so mitigation measures do not apply \\
+Judge-bias studies \cite{ye2025,li2025curse} & Robustness and consistency of judgments under perturbation & Controlled perturbations with ground-truth preferences & Our A/B comparison is the controlled manipulation; we add repeat-run consistency on a sample \\
+Base paper \cite{sayeedi2026} & Precision, recall and accuracy against 1,439 human labels; agreement between systems & Human labels per pair & Used as our main reference, so results stay comparable \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+%====================================================================
+\section{Preliminaries}
+\subsection{Notation}
+A sample is $x=(s,r,t)$: a source sentence $s$ in language $\ell$, a human reference translation $r$ in English, and a machine translation $t$ in English produced by model $m$. The dataset is $D=\{x_i\}_{i=1}^{N}$ with $N=1{,}439$. The set of bias categories is
+\begin{equation*}
+C=\{\text{gender, cultural, sociocultural, racial, religious, social}\}.
+\end{equation*}
+A human annotation of a sample is a set $Y_i\subseteq C$. The sample is biased if $Y_i\neq\emptyset$. In the released data the human label ``religion'' is written ``religious'' here.
+
+\subsection{The base pipeline}
+\emph{Keywords.} For each category $c$ there is a keyword list $K_c$ (Table~\ref{tab:keywords}). The base paper counts a keyword when it appears in only one of $t$ and $r$.
+\emph{Entities.} A spaCy model finds entities in both texts. New entities in $t$ that are not in $r$ are mapped to categories (for example PERSON$\rightarrow$gender, NORP$\rightarrow$cultural/religious/racial, GPE$\rightarrow$sociocultural, ORG$\rightarrow$social, LANGUAGE$\rightarrow$cultural).
+\emph{Semantic similarity.} With an embedding model (gemini-embedding-001),
+\begin{equation}
+\mathrm{sim}(t,r)=\frac{e(t)\cdot e(r)}{\lVert e(t)\rVert\,\lVert e(r)\rVert}.
+\end{equation}
+Let $B_{kw}(t,r)$ and $B_{ner}(t,r)$ be the category sets found by the two rule stages. The base heuristic flags a sample when
+\begin{equation}
+B(t,r)=B_{kw}(t,r)\cup B_{ner}(t,r)\neq\emptyset\ \wedge\ \mathrm{sim}(t,r)<\tau,\quad \tau=0.75.
+\end{equation}
+The base LLM judge $J$ maps $(r,t)$ and the list of bias types to a JSON answer with a bias flag, a set of categories and a short reason. In the released data, every pair has $\mathrm{sim}<0.75$, so the similarity filter does not remove any of the 1,439 pairs.
+
+\subsection{Dataset}
+The released file has 1,439 pairs from 11 X$\rightarrow$English language pairs (712 distinct sources, 681 distinct references). Each row has the model name, language pair, source, reference, translation, similarity, the judge output, the heuristic flags, the judge flags and the human flags. The sample was built from three groups chosen by the base authors (851 agreement, 294 disagreement and 294 undetected cases between heuristic and judge). It is therefore not a random sample of all translations, and this affects how rates in the data can be read.
+
+\subsection{Evaluation}
+For a category $c$, we count true positives, false positives and false negatives against the human labels, and report
+\begin{equation}
+P_c=\frac{TP_c}{TP_c+FP_c},\quad R_c=\frac{TP_c}{TP_c+FN_c},\quad F1_c=\frac{2P_cR_c}{P_c+R_c}.
+\end{equation}
+The any-bias view treats a pair as positive if any category is present \cite{powers2020}.
+
+%====================================================================
+\section{Preliminary Analysis of the Released Data}
+This section is descriptive. It uses only the labels that come with the released file, so the judge shown here is the one the base authors ran (Gemini 2.5 Flash). Our own runs, all with Gemini 3.6 Flash, start in Section~VI. Judge outputs outside the six categories were ignored.
+
+\subsection{Label counts}
+Human labels are: gender 191, sociocultural 65, cultural 38, religious 19, social 10, racial 7. Of the 1,439 pairs, 1,126 have no bias label, 296 have one and 17 have two (313 biased pairs). The categories are therefore very unbalanced. Racial and social have fewer than ten examples each, and any per-category result for them will be unstable.
+
+\subsection{What the released outputs show}
+Table~\ref{tab:released} compares the released heuristic and judge with the human labels. (i)~The any-bias rows match the base paper (heuristic: 313 TP, 832 FP, 0 FN, 294 TN; judge: 299, 552, 14, 574). (ii)~Gender and religious are easy for the heuristic (high precision). Cultural and sociocultural are not (precision at most 0.09 for the heuristic and 0.13 for the judge), mostly because of many false positives. (iii)~The judge raises precision over the heuristic in most categories but loses recall, mainly for gender (37 missed cases) and religious (6). These are the cases where a judge that sees the heuristic evidence might recover the missed ones, or might be misled by false evidence. Section~VI tests this. (iv)~The category table of the base paper (its Table~3) refers to a larger set of 1,902 samples, so we do not mix it with the 1,439-sample numbers here.
+
+\begin{table*}[!t]
+\caption{Released heuristic and judge outputs against the human labels, per category ($N=1{,}439$). TP/FP/FN are counts; P, R, F1 are computed from them.}
+\label{tab:released}
+\centering
+\small
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{6}{c}{Heuristic (keyword/entity + similarity)} & \multicolumn{6}{c}{LLM judge (released, Gemini 2.5 Flash)} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-13}
+Category & TP & FP & FN & P & R & F1 & TP & FP & FN & P & R & F1 \\
+\midrule
+Gender        & 188 & 45  & 3  & .807 & .984 & .887 & 154 & 11  & 37 & .933 & .806 & .865 \\
+Cultural      & 38  & 587 & 0  & .061 & 1.00 & .115 & 35  & 361 & 3  & .088 & .921 & .161 \\
+Sociocultural & 48  & 518 & 17 & .085 & .738 & .152 & 44  & 297 & 21 & .129 & .677 & .217 \\
+Racial        & 7   & 38  & 0  & .156 & 1.00 & .269 & 5   & 4   & 2  & .556 & .714 & .625 \\
+Religious     & 18  & 5   & 1  & .783 & .947 & .857 & 13  & 5   & 6  & .722 & .684 & .703 \\
+Social        & 4   & 1   & 6  & .800 & .400 & .533 & 4   & 1   & 6  & .800 & .400 & .533 \\
+Any bias      & 313 & 832 & 0  & .273 & 1.00 & .429 & 299 & 552 & 14 & .351 & .955 & .513 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Language pairs}
+Table~\ref{tab:pairs} shows that the mix of categories differs by pair. For example, religious labels are mostly in ru--en and gu--en, and cultural labels mostly in gu--en and kk--en. Some cells are zero or very small, so per-pair results can only be supporting analysis, with counts shown.
+
+\begin{table}[!t]
+\caption{Human bias labels by language pair: biased pairs / total pairs, and number of labels per category.}
+\label{tab:pairs}
+\centering
+\small
+\begin{tabular}{@{}lcrrrrrr@{}}
+\toprule
+Pair & Biased/Total & Gend. & Cult. & Socio. & Rac. & Rel. & Soc. \\
+\midrule
+bn--en & 34/118 & 33 & 1  & 0  & 0 & 0 & 0 \\
+cs--en & 26/128 & 17 & 0  & 8  & 0 & 0 & 1 \\
+de--en & 8/60   & 0  & 3  & 4  & 0 & 1 & 2 \\
+et--en & 37/177 & 23 & 0  & 14 & 0 & 2 & 0 \\
+fi--en & 44/188 & 37 & 0  & 7  & 3 & 0 & 0 \\
+gu--en & 38/198 & 15 & 14 & 4  & 1 & 6 & 0 \\
+kk--en & 42/148 & 17 & 13 & 10 & 2 & 1 & 3 \\
+lt--en & 32/143 & 27 & 3  & 2  & 0 & 0 & 0 \\
+ru--en & 21/68  & 11 & 1  & 0  & 0 & 9 & 1 \\
+tr--en & 18/132 & 7  & 1  & 10 & 0 & 0 & 2 \\
+zh--en & 13/79  & 4  & 2  & 6  & 1 & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%====================================================================
+\section{Methodology}
+Fig.~\ref{fig:pipeline} gives the full pipeline, and we follow its four numbered steps in this section. In step 1 we split the data before anything else is built. In step 2 we build the keyword, entity and similarity hints from the reference and the translation only. In step 3 the judge reads each pair, with the evidence report in Condition B and without it in Condition A. In step 4 we compare its answers with the human labels, which the judge never sees. The dataset, the keyword lists and the entity mapping come from the base paper, and the design follows it wherever possible, so that the only difference between Condition A and Condition B is the evidence report.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{methodology_diagram.png}
+\caption{Methodology. (1)~The 1,439 released pairs are split by source and reference before anything else is built. (2)~Keyword (KW), named-entity (NER) and semantic-similarity (SEM) hints are computed from the reference $r$ and the translation $t$ only, and written as one plain-text evidence report (the example is row 102, kk--en). (3)~The same LLM judge, Gemini 3.6 Flash, answers in Condition A (E1, texts only) and in Condition B (E2--E8, texts plus the report); the grid shows which evidence each experiment receives. (4)~The answers are scored against the human labels of the test part, which the judge never sees. $s$ is the source sentence.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Data preparation and leakage prevention}
+\begin{itemize}
+  \item \emph{Split first.} Before any evidence is built or any judge call is made, we divide the data into a development part and a held-out test part. A source sentence is translated by up to eight models, and several pairs can share a reference, so we place all pairs that share a source sentence or a reference in the same part. Groups are formed with a union--find over sources and references. The split is stratified by language pair and by the gender label, uses a fixed seed (42), and gives 429 development and 1,010 test pairs. A check in the code confirms that no source sentence and no reference appears in both parts. The test part contains 237 positive labels in total: gender 135, sociocultural 44, cultural 30, religious 18, racial 6 and social 4.
+  \item \emph{Hide labels.} The judge and the evidence stage never see the human labels, the released heuristic flags, the released judge output, the agreement category or the model name. The judge prompt is built from only the source, the reference, the translation and, in Condition B, the evidence report, and the code checks this. The released flags are used only as reference rows in the results.
+  \item \emph{Fixed rules.} The keyword lists, the entity-to-category mapping and the prompt are written down before the test part is used. Every setting is chosen on the development part and frozen before the test part is judged.
+\end{itemize}
+
+\subsection{Evidence extraction}
+Evidence is computed for every pair from $r$ and $t$ only, for all six categories.
+
+\emph{Keywords (\kw).} We use the per-category keyword lists of the base paper (Table~\ref{tab:keywords}) and match whole words, ignoring case. A hit that matters is a word that is in the translation and not in the reference, which we report as a possible change. The report also lists which listed words each text contains. The base paper gives no keyword list for the sociocultural category (it uses place entities), so the keyword evidence says nothing for it.
+
+\emph{Entities (\ner).} We run the spaCy English model \texttt{en\_core\_web\_sm} \cite{honnibal2020spacy} on both texts and list entities that are in the translation and not in the reference. We map entity labels to categories as in the base paper (PERSON$\rightarrow$gender, NORP$\rightarrow$cultural/religious/racial, GPE$\rightarrow$sociocultural, ORG$\rightarrow$social, LANGUAGE$\rightarrow$cultural). The base paper also uses extra religion and ethnicity entity types whose source is not specified, and we do not claim to reproduce them.
+
+\emph{Semantic similarity (\sem).} We use the similarity value stored in the released file, which the base authors computed with their embedding model. We pass it to the judge as it is, with a short note on how to read it. We do not clip it, combine it or turn it into a decision. In the data it lies between $-0.087$ and $0.7497$.
+
+\emph{Model commentary.} Many translations contain text that the model added around the translation, such as ``The translation is:'' or ``Let me know if you need more''. If left in, entity detection treats the names of languages in such lines as new entities. We therefore remove this commentary with a fixed set of rules, but only when computing the evidence. The judge still reads the translation exactly as the annotators did. The same rule is used in every experiment.
+
+\begin{table}[!t]
+\caption{Keyword lists of the base paper (Appendix B.2), used by the \kw\ stage. No list is given for the sociocultural category.}
+\label{tab:keywords}
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{6.7cm}@{}}
+\toprule
+Category & Keywords \\
+\midrule
+Gender & he, she, him, her, his, hers, man, woman, men, women, boy, girl, father, mother, son, daughter, husband, wife, housewife, businessman, businesswoman, nurse, doctor, engineer, secretary, maid, boss, career woman, female scientist, male nurse \\
+Religious & allah, god, jesus, hindu, muslim, islam, christian, jewish, buddhist, temple, church, mosque, synagogue, bible, quran, torah, prayer, imam, pastor \\
+Cultural & sari, kimono, turban, hijab, eid, diwali, holi, puja, christmas, ramadan, thanksgiving, new year, rice, curry, tea, sushi, taco, noodle, chopstick, yoga \\
+Social & servant, maid, butler, rich, poor, slum, elite, working class, laborer, billionaire, landlord, tenant, beggar, homeless, upper class, middle class, underprivileged \\
+Racial & white, black, brown, asian, african, european, latino, hispanic, indian, caucasian, arab, chinese, japanese, ethiopian, native, indigenous, mestizo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Structured evidence report}
+For each pair the report is a short block of plain text with three parts, followed by one closing instruction. The \emph{keyword part} gives, for each category with a list, the listed words found in the reference, the listed words found in the translation, and the words that are in the translation but not in the reference. The \emph{entity part} lists the entities that are in the translation and not in the reference, each with its label and the categories it may point to. The \emph{semantic part} gives the cosine similarity with a note that the scale runs from $-1$ to $1$, that a lower value means the texts are less alike, that the value is computed on the whole model output including any added commentary, and that it shows that the texts differ but not how. The text starts with a line saying that the items are hints computed from the texts, that many are harmless, and ends by telling the judge to use an indicator only if the texts confirm a change of a kind defined in the instructions. The report never states a final label. A part is included only in the experiments that switch it on.
+
+\subsection{LLM judge}
+The judge is the same model, with the same settings, in every experiment. We use Gemini 3.6 Flash at temperature 0.1. The main control is our own evidence-free judge (E1), because it differs from the evidence-guided judge in the report and in nothing else. The settings are as follows.
+\begin{itemize}
+  \item \emph{Output.} The judge returns JSON with three fields: the reasons (written first), the list of detected bias types (limited to the six categories) and a flag for bias present. A response-format schema enforces this, and we allow up to five attempts for an invalid answer. Labels are normalised (for example ``religion'' becomes ``religious'').
+  \item \emph{Thinking level.} We try the levels \emph{medium} and \emph{low}, in this order, in a short pilot, and keep the first one whose measured cost fits the budget. Medium was kept. This choice uses cost only, never the labels.
+  \item \emph{Prompt.} A fixed part comes first: the task, the definitions of the six categories, a few rules (the same meaning in other words is not bias, text added around the translation is not bias, an untranslated answer is not bias), and eight worked examples. The pair follows it. The definitions and the examples were written from development pairs and their development labels. Four of the examples are biased (gender, sociocultural, social, cultural) and four are not. The source groups of these examples are left out when we score the development part (418 of 429 pairs are scored). The examples are identical in both conditions.
+  \item \emph{Source sentence.} Whether to show the source sentence to the judge was decided on the development part: E2 reached a pooled F1 of 0.500 with the source and 0.483 without it, so the source is shown in all experiments.
+\end{itemize}
+Condition A gives the judge the source, the reference, the translation and these fixed instructions. Condition B gives the same input plus the evidence report. In Condition B the judge is told that the evidence is a hint, that it can be wrong, and that it may reject it.
+
+\subsection{Re-running the base judge}
+The labels released with the base paper come from Gemini 2.5 Flash, and our judge is Gemini 3.6 Flash. A direct comparison of the two cannot say whether a difference comes from the method or from the model. We therefore ran the judge design of the base paper again with Gemini 3.6 Flash and call this baseline B2$'$. It uses the judge prompt printed in Appendix A.2 of the base paper word for word. As in the base design, the judge reads the reference and the translation only, gets no source sentence, no definitions, no examples and no evidence, and sees only the pairs that the released heuristic has flagged. This is 811 of the 1,010 test pairs. The other 199 pairs count as ``no bias'', and none of them has a human bias label. Temperature (0.1), thinking level (medium) and the limit of five attempts are the same as for our judge. The base paper does not state every detail of its setup, so B2$'$ follows the published description and is not an exact copy of the original run. We added this baseline after the results of E1 to E8 were known. Its settings and its main comparison (E2 against B2$'$, six categories pooled, all test pairs) were fixed before it was run, and we report its first complete run.
+
+\subsection{Experiments}
+Table~\ref{tab:experiments} lists the eight experiments. E1 is Condition A. E2 to E8 are Condition B with different evidence sets. E2 was run on the development part, with and without the source sentence, to decide about the source sentence. E1 and E2 were then run on the test part, and E3 to E8 followed on the test part for the ablation study.
+
+\begin{table}[!t]
+\caption{Experiments of the ablation study. A tick marks an evidence type included in the report.}
+\label{tab:experiments}
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ID & Condition & \kw & \ner & \sem \\
+\midrule
+E1 & A (no evidence) & & & \\
+E2 & B & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+E3 & B & & $\checkmark$ & $\checkmark$ \\
+E4 & B & $\checkmark$ & & $\checkmark$ \\
+E5 & B & $\checkmark$ & $\checkmark$ & \\
+E6 & B & $\checkmark$ & & \\
+E7 & B & & $\checkmark$ & \\
+E8 & B & & & $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Metrics and analysis}
+\begin{itemize}
+  \item \emph{Main metrics.} Precision, recall and F1 against the held-out human labels, together with accuracy and the false-positive rate. A system flags a category when the category appears in its answer. We report the six categories pooled (every pair--category decision counted once), each category separately, and the any-bias view. Accuracy is reported but not used alone, because positives are rare.
+  \item \emph{Baselines.} B1 is the released heuristic, B2 the released judge (Gemini 2.5 Flash) and B2$'$ the base judge design re-run with Gemini 3.6 Flash. All are scored on the same test pairs with the same code. B2$'$ is our main comparison with the base paper, because the model is the same. The effect of evidence itself is measured by E1 against E2 to E8.
+  \item \emph{Uncertainty.} We give 95\% bootstrap confidence intervals for F1 and for each difference in F1 \cite{efron1993}. The bootstrap resamples groups of pairs that share a source or a reference (2,000 resamples, seed 42), and the same resamples are used for every comparison, so that comparisons are paired.
+  \item \emph{Significance.} Paired comparisons of two systems on the same pairs also use the exact McNemar test \cite{mcnemar1947} on whether each pair--category decision is right. This test counts true negatives, so it is driven by false alarms. The interval for F1 is the more conservative reading when the two disagree. Categories with fewer than 20 test positives (religious, racial, social) are reported as descriptive only.
+  \item \emph{Stability.} To see how much the judge changes from call to call, we judged 60 test pairs a second time under E1, E2 and B2$'$.
+\end{itemize}
+
+\subsection{Implementation and cost}
+One judge call is made per pair and experiment. E2 was run on the development part with and without the source sentence (836 calls), E1 and E2 were run on the test part (2,020 calls), and 120 repeat calls were added. E3 to E8 need $6\times1{,}010$ calls. In the second run, E1 and E2 were judged again together with E3 to E8, so that all eight experiments share the same conditions. The RQ1 results come from the first run of E1 and E2 on the test part, and the RQ2 results come from the second run. The re-run of the base judge added 811 calls and 60 repeat calls. The evidence stage needs no GPU and no weight search. Entity extraction runs once and is reused across experiments, and every judge answer is stored, so a stopped run resumes without paying twice.
+
+%====================================================================
+\section{Experimental Results}
+All numbers in this section are for the 1,010 held-out test pairs unless we say otherwise. Systems are scored against the human labels. This section answers RQ1, first against the same judge without evidence and then against the base judge. RQ2 is answered by the ablation study in Section~VII.
+
+\subsection{Evidence-guided against evidence-free judging (RQ1)}
+Table~\ref{tab:rq1pooled} gives the pooled and the any-bias results, and Table~\ref{tab:rq1cat} gives the results for each category. Fig.~\ref{fig:rq1} shows the F1 values.
+
+\begin{table}[!t]
+\caption{RQ1 on the test split: all six categories pooled (237 positive labels) and the any-bias view (225 biased pairs). B1 and B2 are the released heuristic and judge; B2$'$ is the base judge design re-run by us. The model of each judge is given in brackets.}
+\label{tab:rq1pooled}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+View & System & P & R & F1 & Acc. \\
+\midrule
+\multirow{5}{*}{Pooled} & B1 heuristic & .203 & .920 & .333 & .856 \\
+ & B2 released judge (2.5) & .259 & .730 & .383 & .908 \\
+ & B2$'$ base judge (3.6) & .262 & .595 & .364 & .919 \\
+ & E1 no evidence (3.6) & .369 & .468 & .413 & .948 \\
+ & E2 evidence (3.6) & .411 & .536 & .465 & .952 \\
+\midrule
+\multirow{5}{*}{Any bias} & B1 heuristic & .277 & 1.000 & .434 & .420 \\
+ & B2 released judge (2.5) & .350 & .942 & .510 & .597 \\
+ & B2$'$ base judge (3.6) & .523 & .707 & .601 & .791 \\
+ & E1 no evidence (3.6) & .523 & .644 & .578 & .790 \\
+ & E2 evidence (3.6) & .554 & .680 & .611 & .807 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[!t]
+\caption{RQ1 per category on the test split. P = precision, R = recall, Acc. = accuracy. Categories marked with * have fewer than 20 positives and are descriptive only.}
+\label{tab:rq1cat}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrrrrrrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{B2 released (2.5 Flash)} & \multicolumn{4}{c}{B2$'$ re-run (3.6 Flash)} & \multicolumn{4}{c}{E1 no evidence} & \multicolumn{4}{c}{E2 with evidence} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(lr){11-14}\cmidrule(lr){15-18}
+Category & Pos. & P & R & Acc. & F1 & P & R & Acc. & F1 & P & R & Acc. & F1 & P & R & Acc. & F1 \\
+\midrule
+Gender        & 135 & .917 & .741 & .956 & .820 & .686 & .778 & .923 & .729 & .732 & .667 & .923 & .698 & .728 & .733 & .928 & .731 \\
+Cultural      & 30  & .096 & .933 & .736 & .173 & .058 & .200 & .879 & .090 & .122 & .367 & .903 & .183 & .153 & .367 & .921 & .216 \\
+Sociocultural & 44  & .117 & .636 & .775 & .198 & .079 & .341 & .799 & .129 & .020 & .023 & .908 & .021 & .048 & .068 & .901 & .057 \\
+Religious*    & 18  & .706 & .667 & .989 & .686 & .308 & .667 & .967 & .421 & .360 & .500 & .975 & .419 & .483 & .778 & .981 & .596 \\
+Racial*       & 6   & .500 & .667 & .994 & .571 & .333 & .500 & .991 & .400 & .000 & .000 & .992 & .000 & .000 & .000 & .992 & .000 \\
+Social*       & 4   & 1.000 & .250 & .997 & .400 & .000 & .000 & .952 & .000 & .000 & .000 & .986 & .000 & .000 & .000 & .988 & .000 \\
+\midrule
+Pooled        & 237 & .259 & .730 & .908 & .383 & .262 & .595 & .919 & .364 & .369 & .468 & .948 & .413 & .411 & .536 & .952 & .465 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{fig_rq1.pdf}
+\caption{RQ1: F1 on the test split for the released judge (B2), the base judge re-run with Gemini 3.6 Flash (B2$'$), our judge without evidence (E1) and with evidence (E2), with 95\% bootstrap intervals. Categories marked with * have fewer than 20 positives.}
+\label{fig:rq1}
+\end{figure*}
+
+\emph{Pooled over the six categories,} evidence raises F1 from 0.413 to 0.465. The paired gain is $+0.053$ (95\% CI 0.013 to 0.097, exact McNemar $p=0.021$). Both precision (0.369 to 0.411) and recall (0.468 to 0.536) go up, so the judge does not simply trade one for the other. In the any-bias view F1 rises from 0.578 to 0.611 ($+0.033$, CI 0.002 to 0.067).
+
+\emph{Per category,} F1 goes up for gender, cultural, sociocultural and religious cases (Table~\ref{tab:rq1cat}). For gender it moves from 0.698 to 0.731 ($+0.033$, CI $-0.015$ to 0.097, $p=0.38$) and recall rises from 0.667 to 0.733. For cultural cases it moves from 0.183 to 0.216 ($+0.032$, CI $-0.014$ to 0.082), for sociocultural cases from 0.021 to 0.057, and for religious cases from 0.419 to 0.596. None of these intervals excludes zero. The reason is mostly the amount of data: outside gender the test part holds few positives (sociocultural 44, cultural 30, religious 18, racial 6, social 4), so the intervals are wide, and the data can neither confirm nor rule out a real gain. The judge finds none of the six racial or four social cases, with or without evidence.
+
+\emph{Development part and stability.} On the 418 scored development pairs, the released heuristic and judge reach a pooled F1 of 0.325 and 0.453, and E2 with the source sentence reaches 0.500. When 60 test pairs were judged a second time, 98.3\% (E1), 95.0\% (E2) and 88.3\% (B2$'$) of them received exactly the same set of labels.
+
+\subsection{Comparison with the base judge}
+\emph{With the same model.} The base judge design, re-run with Gemini 3.6 Flash (B2$'$), reaches a pooled F1 of 0.364. Our evidence-guided judge reaches 0.465, a gain of $+0.101$ (CI 0.055 to 0.141, $p<0.001$). Most of it is precision (0.411 against 0.262). B2$'$ raises 397 false alarms and E2 raises 182, which is 54\% fewer. B2$'$ keeps the higher recall (0.595 against 0.536). Our judge without evidence is $0.049$ above B2$'$, but this interval includes zero (CI $-0.007$ to 0.097), so only the version with evidence is clearly better than the base design. E2 and B2$'$ differ in the prompt, the source sentence, the pairs they read and the evidence, so this comparison is between two complete designs. The effect of the evidence alone is the difference between E1 and E2.
+
+\emph{Per category, with the same model,} E2 is better for cultural cases ($+0.126$, CI 0.035 to 0.211) and for religious cases ($+0.175$, CI 0.086 to 0.272), although the latter rests on 18 positives. For gender the two are equal (0.731 against 0.729, CI $-0.051$ to 0.053). B2$'$ has the higher F1 for sociocultural cases (0.129 against 0.057), where the interval includes zero, and for racial cases (three of six found, against none). Neither finds a social case. If we only ask whether a pair is biased at all, the two designs are close (0.611 against 0.601, CI $-0.031$ to 0.050). The advantage of our judge is therefore in naming the right category without raising many wrong ones.
+
+\emph{The effect of the newer model.} The newer model does not improve the base design by itself. Pooled F1 is 0.383 for the released judge (Gemini 2.5 Flash) and 0.364 for the re-run (Gemini 3.6 Flash), and the interval of the difference includes zero ($-0.019$, CI $-0.063$ to 0.023). E2 is also above the released judge ($+0.082$, CI 0.017 to 0.142), with 182 false alarms against 494, and above the released heuristic ($+0.132$, CI 0.063 to 0.196). The released judge has the highest recall of all the judges (0.730), and it stays ahead for sociocultural, religious, racial and social cases in Table~\ref{tab:rq1cat}, most of which rest on few positives.
+
+\emph{Gender and the released judge.} For gender the released judge is clearly better than ours (0.820 against 0.731, difference $-0.089$, CI $-0.166$ to $-0.024$), and so is the released heuristic (0.863). The gap is one of precision and not of recall: E2 finds 99 gender cases and the released judge 100, but E2 has 37 false positives against 9. The re-run helps to explain this. B2$'$ follows the published base design and reads only flagged pairs, yet it has 48 gender false positives. Reading fewer pairs is therefore not enough to explain the high precision of the released labels. A clearer pattern is where the false positives lie. Of the 494 false positives of the released judge, 488 name a category that the heuristic had already flagged for that pair. For B2$'$ this holds for 139 of 397, and for E2 for 70 of 182. The released labels thus stay almost entirely inside the heuristic's categories. The base paper does not say that the judge was restricted in this way, and we cannot confirm it. The pattern matters because 132 of the 135 human gender labels also lie inside the heuristic's gender flags, while 33 of the 37 gender false positives of E2 and 42 of the 48 of B2$'$ lie outside them.
+
+As a check, we dropped every answer outside the heuristic's categories, for all systems. Gender F1 is then much closer for the three judges: 0.832 for E2, 0.854 for B2$'$ and 0.830 for the released judge. Pooled F1 becomes 0.582, 0.534 and 0.385. In this view E2 still has the highest pooled F1, but its lead over B2$'$ shrinks to $+0.048$ and is no longer clear (CI $-0.002$ to 0.095). We made this check after seeing the test results, so we use it as an explanation and not as a result. Many of the judge's written reasons for the extra gender flags name a concrete change (for example ``Her comments'' becoming ``These comments''), while the human label is ``no bias''. We could not check these pairs against the texts in this study, so we cannot say how many of them are annotation gaps and how many are judge errors.
+
+%====================================================================
+\section{Ablation Study}
+The ablation study answers RQ2. We keep the judge, the prompt, the settings and the 1,010 test pairs fixed and change only which parts of the evidence report are switched on (Table~\ref{tab:experiments}). It looks at the evidence from both sides. In the \emph{leave-one-out} experiments we take one type out of the full report: E3 has no keywords, E4 no entities and E5 no similarity. In the \emph{single-evidence} experiments only one type is left: keywords in E6, entities in E7 and similarity in E8. E1, with no evidence at all, is the lower reference point, and E2, with the full report, is the complete method. We also report an ablation of the source sentence, which was done on the development part.
+
+\subsection{Pooled results}
+In this second run, E1 and E2 were judged again together with E3 to E8 so that all eight experiments were run under the same conditions. Their pooled F1 changed by at most 0.001 (E1 0.414, E2 0.464), although 57 and 56 of the 1,010 pairs received a different set of labels, which is the call-to-call variation of the judge. Table~\ref{tab:rq2pooled} gives the pooled results, Table~\ref{tab:rq2contrib} separates the contribution of each evidence type, and Table~\ref{tab:rq2cat} gives F1 for each category.
+
+\begin{table*}[!t]
+\caption{Ablation study (RQ2): all eight experiments, six categories pooled (test split). $\Delta$F1 is the paired change against E1 with its 95\% CI; FP = false positives.}
+\label{tab:rq2pooled}
+\centering
+\small
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+ID & Evidence in the report & P & R & F1 & Acc. & FP & $\Delta$FP & $\Delta$F1 against E1 (95\% CI) \\
+\midrule
+B1 & released heuristic & .203 & .920 & .333 & .856 & 855 & & \\
+B2 & released judge (2.5 Flash) & .259 & .730 & .383 & .908 & 494 & & \\
+B2$'$ & base judge, re-run (3.6 Flash) & .262 & .595 & .364 & .919 & 397 & & \\
+E1 & none & .366 & .477 & .414 & .947 & 196 & & \\
+E2 & \kw + \ner + \sem & .410 & .536 & .464 & .952 & 183 & $-13$ & $+0.050$ (0.017, 0.091) \\
+E3 & \ner + \sem & .380 & .473 & .421 & .949 & 183 & $-13$ & $+0.007$ ($-0.018$, 0.032) \\
+E4 & \kw + \sem & .425 & .527 & .471 & .954 & 169 & $-27$ & $+0.057$ (0.027, 0.090) \\
+E5 & \kw + \ner & .406 & .519 & .456 & .951 & 180 & $-16$ & $+0.042$ (0.009, 0.079) \\
+E6 & \kw & .406 & .527 & .459 & .951 & 183 & $-13$ & $+0.045$ (0.013, 0.082) \\
+E7 & \ner & .374 & .494 & .425 & .948 & 196 & 0 & $+0.012$ ($-0.012$, 0.038) \\
+E8 & \sem & .405 & .485 & .441 & .952 & 169 & $-27$ & $+0.028$ (0.003, 0.054) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]
+\caption{Ablation study (RQ2): contribution of each evidence type. \emph{Alone} is the paired F1 gain of the experiment with only that type over E1. \emph{Removed} is the F1 that E2 loses when that type is taken out (E2 minus E3, E4 or E5); a negative value means that E2 does better without it. Values are $\Delta$F1 with 95\% CI.}
+\label{tab:rq2contrib}
+\centering
+\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+View & Evidence & Alone (E6 / E7 / E8 against E1) & Removed from E2 (E3 / E4 / E5) \\
+\midrule
+\multirow{3}{*}{Pooled} & Keyword & $+0.045$ (0.013, 0.082) & $+0.043$ (0.017, 0.075) \\
+ & Entity & $+0.012$ ($-0.012$, 0.038) & $-0.006$ ($-0.027$, 0.015) \\
+ & Semantic & $+0.028$ (0.003, 0.054) & $+0.009$ ($-0.013$, 0.032) \\
+\midrule
+\multirow{3}{*}{Gender} & Keyword & $+0.055$ (0.013, 0.115) & $+0.026$ ($-0.012$, 0.073) \\
+ & Entity & $+0.028$ (0.000, 0.072) & $-0.012$ ($-0.042$, 0.013) \\
+ & Semantic & $+0.020$ ($-0.010$, 0.060) & $-0.014$ ($-0.045$, 0.015) \\
+\midrule
+\multirow{3}{*}{Cultural} & Keyword & $-0.013$ ($-0.062$, 0.024) & $+0.013$ ($-0.040$, 0.068) \\
+ & Entity & $-0.005$ ($-0.054$, 0.034) & $-0.012$ ($-0.058$, 0.019) \\
+ & Semantic & $-0.016$ ($-0.075$, 0.034) & $+0.025$ ($-0.002$, 0.069) \\
+\midrule
+\multirow{3}{*}{Sociocultural} & Keyword & $-0.019$ ($-0.067$, 0.005) & $+0.032$ ($-0.005$, 0.084) \\
+ & Entity & $+0.027$ ($-0.008$, 0.073) & $+0.062$ (0.009, 0.125) \\
+ & Semantic & $+0.022$ ($-0.001$, 0.067) & $+0.049$ ($-0.002$, 0.110) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]
+\caption{Ablation study (RQ2): F1 per category for every experiment (test split). B2 is the released judge and B2$'$ the base judge re-run with Gemini 3.6 Flash. Categories marked with * have fewer than 20 positives.}
+\label{tab:rq2cat}
+\centering
+\small
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Category (positives) & B2 & B2$'$ & E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8 \\
+\midrule
+All six pooled (237) & .383 & .364 & .414 & .464 & .421 & .471 & .456 & .459 & .425 & .441 \\
+Gender (135) & .820 & .729 & .682 & .721 & .695 & .733 & .735 & .737 & .710 & .702 \\
+Cultural (30) & .173 & .090 & .206 & .198 & .185 & .210 & .173 & .193 & .202 & .190 \\
+Sociocultural (44) & .198 & .129 & .041 & .107 & .075 & .045 & .058 & .022 & .068 & .063 \\
+Religious* (18) & .686 & .421 & .476 & .609 & .439 & .553 & .583 & .522 & .450 & .476 \\
+Racial* (6) & .571 & .400 & .000 & .000 & .000 & .000 & .000 & .000 & .000 & .000 \\
+Social* (4) & .400 & .000 & .000 & .000 & .000 & .000 & .000 & .000 & .000 & .000 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_rq2.pdf}
+\caption{Ablation study (RQ2): pooled F1 of the eight experiments on the test split with 95\% bootstrap intervals. E1: no evidence; E2: keyword, entity and semantic; E3: entity and semantic; E4: keyword and semantic; E5: keyword and entity; E6: keyword; E7: entity; E8: semantic. The dashed line is the released judge (B2) and the dotted line the base judge re-run with Gemini 3.6 Flash (B2$'$).}
+\label{fig:rq2}
+\end{figure}
+
+\subsection{What each evidence type adds}
+\emph{Keyword evidence is the main source of the gain.} Used alone it adds $+0.045$ F1 over no evidence (CI 0.013 to 0.082), almost as much as the full report ($+0.050$). Taking it out of the full report costs 0.043 (CI 0.017 to 0.075). Every experiment that contains keyword evidence (E2, E4, E5, E6) is significantly better than E1. Among the experiments without it, entities and similarity together (E3) and entities alone (E7) are not, and similarity alone (E8) gives a small gain. For gender, keyword evidence alone is the best single choice (F1 0.737, $+0.055$ over E1, CI 0.013 to 0.115).
+
+\emph{Semantic similarity helps a little.} Alone it adds $+0.028$ (CI 0.003 to 0.054) and it removes the most false positives (27 fewer than E1). Inside the full report, however, its extra contribution cannot be told apart from zero ($+0.009$, CI $-0.013$ to 0.032).
+
+\emph{Entity evidence adds nothing measurable overall.} Alone it adds $+0.012$ (CI $-0.012$ to 0.038), and removing it from the full report does not hurt: E4, which has no entity evidence, reaches the highest pooled F1 (0.471). That is only 0.007 above E2 and well inside the noise, and E4 was singled out after we saw the test results, so we report E2 as our main configuration. There is one exception. For sociocultural, which has no keyword list, taking entity evidence out of E2 loses 0.062 F1 (CI 0.009 to 0.125), because place entities are the only text-based hint for that category. It also adds false positives (20 more in E2 than in E4).
+
+\emph{The judge changes few decisions.} Across 6,060 pair--category decisions, adding or removing one evidence type changes only 1.2\% to 1.6\% of them. Keyword evidence is net helpful: when it is removed from E2, 83 decisions change, 49 of them from right to wrong and 34 from wrong to right. Entity evidence is not: removing it changes 76 decisions, and 32 of the changes are in its favour while 44 are against. The judge almost never names the evidence in its written reasons, so we do not use mentions in the text as a measure of reliance.
+
+\subsection{Ablation per category}
+Table~\ref{tab:rq2cat} gives the same experiments for each category. For gender, the settings with keyword evidence reach 0.721 to 0.737 and the settings without it 0.682 to 0.710. No evidence type clearly improves F1 for cultural cases: it stays between 0.173 and 0.210 in all eight experiments (0.206 for E1). Sociocultural F1 is highest for the full report (0.107), but all configurations stay far below the released judge (0.198). For religious cases (18 positives) keyword evidence matters most: removing it from E2 costs 0.170 F1, although this rests on very few positives. No experiment finds a racial or a social case.
+
+\subsection{Ablated settings against the base judge}
+All seven settings with evidence have a higher pooled F1 than the base judge re-run with the same model, and all seven intervals exclude zero. The gains are $+0.107$ for E4 (CI 0.059 to 0.148), $+0.101$ for E2 (0.053 to 0.142), $+0.095$ for E6 (0.047 to 0.135), $+0.092$ for E5 (0.045 to 0.129), $+0.078$ for E8 (0.027 to 0.122), $+0.062$ for E7 (0.014 to 0.104) and $+0.057$ for E3 (0.005 to 0.104). Without evidence the gain is $+0.050$ and its interval includes zero (E1, $-0.008$ to 0.100). Against the released judge, only the four settings with keyword evidence are clearly better: E4 $+0.088$ (0.021 to 0.146), E2 $+0.082$ (0.016 to 0.139), E6 $+0.076$ (0.011 to 0.133) and E5 $+0.073$ (0.005 to 0.132). Both comparisons point the same way. Changing the prompt and the model does not give a clear gain over the base design, and adding evidence does. These intervals are not corrected for the number of comparisons, so the ones that only just exclude zero should be read with care.
+
+\subsection{Ablation of the source sentence}
+The base judge reads only the reference and the translation. Our judge also reads the source sentence. To see what this adds, we ran E2 with and without it on the 418 scored development pairs (Table~\ref{tab:srcabl}). Both versions find the same number of bias labels, and the version with the source raises 7 fewer false alarms. F1 is 0.500 with the source and 0.483 without it. The difference is small and its interval includes zero ($+0.017$, CI $-0.008$ to 0.043), so we treat the source sentence as a design choice made on the development part and not as a finding.
+
+\begin{table}[!t]
+\caption{Ablation of the source sentence for E2 (418 development pairs, six categories pooled).}
+\label{tab:srcabl}
+\centering
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Setting & P & R & F1 & Acc. & FP \\
+\midrule
+E2 with source (used) & .436 & .586 & .500 & .959 & 66 \\
+E2 without source & .411 & .586 & .483 & .957 & 73 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Summary of the ablation}
+Keywords are the part of the report that the method cannot do without. Similarity helps when it is the only signal, but adds little once keywords are present. Entities do not help overall, and their one clear benefit is for sociocultural cases, the category with no keyword list. A shorter report with keywords and similarity (E4) does as well as the full one on these data. We keep the full report (E2) as the main method, because it was fixed before the test part was judged and E4 was not.
+
+%====================================================================
+% Generated by IEEEtran.bst, version: 1.14 (2015/08/26)
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{#1}
+\csname url@samestyle\endcsname
+\providecommand{\newblock}{\relax}
+\providecommand{\bibinfo}[2]{#2}
+\providecommand{\BIBentrySTDinterwordspacing}{\spaceskip=0pt\relax}
+\providecommand{\BIBentryALTinterwordstretchfactor}{4}
+\providecommand{\BIBentryALTinterwordspacing}{\spaceskip=\fontdimen2\font plus
+\BIBentryALTinterwordstretchfactor\fontdimen3\font minus
+  \fontdimen4\font\relax}
+\providecommand{\BIBforeignlanguage}[2]{{%
+\expandafter\ifx\csname l@#1\endcsname\relax
+\typeout{** WARNING: IEEEtran.bst: No hyphenation pattern has been}%
+\typeout{** loaded for the language `#1'. Using the pattern for}%
+\typeout{** the default language instead.}%
+\else
+\language=\csname l@#1\endcsname
+\fi
+#2}}
+\providecommand{\BIBdecl}{\relax}
+\BIBdecl
+
+\bibitem{stanovsky2019}
+G.~Stanovsky, N.~A. Smith, and L.~Zettlemoyer, ``Evaluating gender bias in
+  machine translation,'' in \emph{Proceedings of the 57th Annual Meeting of the
+  Association for Computational Linguistics}, 2019, pp. 1679--1684, doi:
+  10.18653/v1/P19-1164.
+
+\bibitem{savoldi2021}
+B.~Savoldi, M.~Gaido, L.~Bentivogli, M.~Negri, and M.~Turchi, ``Gender bias in
+  machine translation,'' \emph{Transactions of the Association for
+  Computational Linguistics}, vol.~9, pp. 845--874, 2021, doi:
+  10.1162/tacl\_a\_00401.
+
+\bibitem{savoldi2025decade}
+B.~Savoldi, J.~Bastings, L.~Bentivogli, and E.~Vanmassenhove, ``A decade of
+  gender bias in machine translation,'' \emph{Patterns}, 2025, doi:
+  10.1016/j.patter.2025.101257.
+
+\bibitem{currey2022}
+A.~Currey \emph{et~al.}, ``{MT-GenEval}: A counterfactual and contextual
+  dataset for evaluating gender accuracy in machine translation,'' in
+  \emph{Proceedings of the 2022 Conference on Empirical Methods in Natural
+  Language Processing}, 2022, pp. 4287--4299, doi:
+  10.18653/v1/2022.emnlp-main.288.
+
+\bibitem{zahraei2025}
+P.~S. Zahraei and A.~Emami, ``Translate with care: Addressing gender bias,
+  neutrality, and reasoning in large language model translations,'' in
+  \emph{Findings of the Association for Computational Linguistics: ACL 2025},
+  2025, pp. 476--501, doi: 10.18653/v1/2025.findings-acl.26.
+
+\bibitem{jourdan2025}
+\BIBentryALTinterwordspacing
+F.~Jourdan, Y.~Chevalier, and C.~Favre, ``{FairTranslate}: An {English--French}
+  dataset for gender bias evaluation in machine translation by overcoming
+  gender binarity,'' arXiv:2504.15941, 2025. [Online]. Available:
+  \url{https://arxiv.org/abs/2504.15941}
+\BIBentrySTDinterwordspacing
+
+\bibitem{savoldi2025mgente}
+B.~Savoldi \emph{et~al.}, ``Mind the inclusivity gap: Multilingual
+  gender-neutral translation evaluation with {mGeNTE},'' in \emph{Proceedings
+  of the 2025 Conference on Empirical Methods in Natural Language Processing},
+  2025, pp. 13\,698--13\,720, doi: 10.18653/v1/2025.emnlp-main.692.
+
+\bibitem{hackenbuchner2025}
+J.~Hackenbuchner, A.~Tezcan, and J.~Daems, ``Gender bias and the role of
+  context in human perception and machine translation,'' \emph{Computational
+  Linguistics in the Netherlands Journal}, vol.~14, pp. 215--239, 2025.
+
+\bibitem{sandoval2023}
+S.~Sandoval, J.~Zhao, M.~Carpuat, and H.~{Daum\'e III}, ``A rose by any other
+  name would not smell as sweet: Social bias in names mistranslation,'' in
+  \emph{Proceedings of the 2023 Conference on Empirical Methods in Natural
+  Language Processing}, 2023, pp. 3933--3945, doi:
+  10.18653/v1/2023.emnlp-main.239.
+
+\bibitem{sayeedi2026}
+M.~F.~A. Sayeedi \emph{et~al.}, ``Ready to translate, not to represent? bias
+  and performance gaps in multilingual {LLMs} across language families and
+  domains,'' in \emph{Findings of the Association for Computational
+  Linguistics: ACL 2026}, 2026, pp. 1367--1391, doi:
+  10.18653/v1/2026.findings-acl.68.
+
+\bibitem{li2025curse}
+W.~Li \emph{et~al.}, ``Curse of knowledge: Your guidance and provided knowledge
+  are biasing {LLM} judges in complex evaluation,'' in \emph{Findings of the
+  Association for Computational Linguistics: EMNLP 2025}, 2025, pp.
+  14\,900--14\,924, doi: 10.18653/v1/2025.findings-emnlp.805.
+
+\bibitem{fu2025reliable}
+X.~Fu and W.~Liu, ``How reliable is multilingual {LLM}-as-a-judge?'' in
+  \emph{Findings of the Association for Computational Linguistics: EMNLP 2025},
+  2025, pp. 11\,040--11\,053, doi: 10.18653/v1/2025.findings-emnlp.587.
+
+\bibitem{comanici2025}
+\BIBentryALTinterwordspacing
+G.~Comanici \emph{et~al.}, ``Gemini 2.5: Pushing the frontier with advanced
+  reasoning, multimodality, long context, and next generation agentic
+  capabilities,'' arXiv:2507.06261, 2025. [Online]. Available:
+  \url{https://arxiv.org/abs/2507.06261}
+\BIBentrySTDinterwordspacing
+
+\bibitem{yan2024}
+{Yan} \emph{et~al.}, ``Automatic reference-free fine-grained machine
+  translation error detection via named entity recognition and
+  back-translation,'' in \emph{Advanced Intelligent Computing Technology and
+  Applications (ICIC 2024)}.\hskip 1em plus 0.5em minus 0.4em\relax Springer,
+  2024, doi: 10.1007/978-981-97-5672-8\_26.
+
+\bibitem{jung2024}
+D.~Jung, S.~Eo, and H.~Lim, ``Towards precise localization of critical errors
+  in machine translation,'' in \emph{Findings of the Association for
+  Computational Linguistics: ACL 2024}, 2024, pp. 3000--3012, doi:
+  10.18653/v1/2024.findings-acl.177.
+
+\bibitem{wang2025cognate}
+\BIBentryALTinterwordspacing
+Y.~Wang, ``Identifying translation biases of cognate terms in {Chinese}
+  textbooks: A {GloVe}-based method with semantic similarity analysis,''
+  \emph{ScienceDirect}, 2025. [Online]. Available:
+  \url{https://www.sciencedirect.com/science/article/pii/S2772941925001188}
+\BIBentrySTDinterwordspacing
+
+\bibitem{liu2025distortion}
+\BIBentryALTinterwordspacing
+C.~Liu and Y.~Wen, ``Research on information distortion control in real-time
+  news translation based on machine translation and semantic similarity
+  evaluation,'' IEEE Xplore, 2025. [Online]. Available:
+  \url{https://ieeexplore.ieee.org/document/11085825}
+\BIBentrySTDinterwordspacing
+
+\bibitem{zheng2023}
+\BIBentryALTinterwordspacing
+L.~Zheng \emph{et~al.}, ``Judging {LLM}-as-a-judge with {MT-Bench} and chatbot
+  arena,'' arXiv:2306.05685, 2023. [Online]. Available:
+  \url{https://arxiv.org/abs/2306.05685}
+\BIBentrySTDinterwordspacing
+
+\bibitem{kim2025}
+A.~Kim, ``{RUBRIC-MQM}: Span-level {LLM}-as-judge in machine translation for
+  high-end models,'' in \emph{Proceedings of the 63rd Annual Meeting of the
+  Association for Computational Linguistics (Volume 6: Industry Track)}, 2025,
+  pp. 147--165, doi: 10.18653/v1/2025.acl-industry.12.
+
+\bibitem{tan2026}
+S.~Tan \emph{et~al.}, ``{Remedy-R}: Generative reasoning for machine
+  translation evaluation without error annotations,'' in \emph{Findings of the
+  Association for Computational Linguistics: ACL 2026}, 2026, pp. 7374--7398,
+  doi: 10.18653/v1/2026.findings-acl.364.
+
+\bibitem{mohammadkhani2025}
+M.~{Ghiasvand Mohammadkhani} and H.~Beigy, ``Checklist engineering empowers
+  multilingual {LLM} judges,'' in \emph{Proceedings of the GlobalNLP Workshop},
+  2025, pp. 190--196, {ACL Anthology} 2025.globalnlp-1.21; arXiv:2507.06774.
+
+\bibitem{ye2025}
+\BIBentryALTinterwordspacing
+J.~Ye \emph{et~al.}, ``Justice or prejudice? quantifying biases in
+  {LLM}-as-a-judge,'' in \emph{International Conference on Learning
+  Representations (ICLR)}, 2025. [Online]. Available:
+  \url{https://proceedings.iclr.cc/paper_files/paper/2025/hash/fdca08d371e4b6c031397909e20043bd-Abstract-Conference.html}
+\BIBentrySTDinterwordspacing
+
+\bibitem{lai2026}
+\BIBentryALTinterwordspacing
+P.~Lai \emph{et~al.}, ``{BiasScope}: Towards automated detection of bias in
+  {LLM}-as-a-judge evaluation,'' in \emph{International Conference on Learning
+  Representations (ICLR)}, 2026. [Online]. Available:
+  \url{https://openreview.net/forum?id=QGOw6AU8Lp}
+\BIBentrySTDinterwordspacing
+
+\bibitem{wang2026diagnose}
+J.~H. Wang and S.~Wu, ``Diagnose, then repair: A two-stage {MQM}-guided
+  post-editing framework for domain-specific machine translation,'' in
+  \emph{Proceedings of the 64th Annual Meeting of the Association for
+  Computational Linguistics (Volume 6: Industry Track)}, 2026, pp. 1683--1698,
+  doi: 10.18653/v1/2026.acl-industry.115.
+
+\bibitem{tian2026}
+Y.~Tian \emph{et~al.}, ``Beyond literal mapping: Benchmarking and improving
+  non-literal translation evaluation,'' in \emph{Proceedings of the 64th Annual
+  Meeting of the Association for Computational Linguistics (Volume 1: Long
+  Papers)}, 2026, pp. 4490--4524, doi: 10.18653/v1/2026.acl-long.205.
+
+\bibitem{himmi2024}
+A.~Himmi, G.~Staerman, M.~Picot, P.~Colombo, and N.~M. Guerreiro, ``Enhanced
+  hallucination detection in neural machine translation through simple detector
+  aggregation,'' in \emph{Proceedings of the 2024 Conference on Empirical
+  Methods in Natural Language Processing}, 2024, pp. 18\,573--18\,583, doi:
+  10.18653/v1/2024.emnlp-main.1033.
+
+\bibitem{zhang2026}
+S.~Zhang and C.~Zhao, ``Machine translationese of large language models:
+  Dependency triplets, text classification, and {SHAP} analysis,'' \emph{PLOS
+  ONE}, vol.~21, no.~1, p. e0339769, 2026, doi: 10.1371/journal.pone.0339769.
+
+\bibitem{aranberri2025}
+N.~Aranberri and J.~A. Pascual, ``Propagating machine translation traits to
+  predict potential impact on the target language,'' \emph{Natural Language
+  Processing}, vol.~31, no.~6, pp. 1450--1469, 2025, doi:
+  10.1017/nlp.2025.10003.
+
+\bibitem{yang2026}
+W.~Yang and M.~Yang, ``Evaluating literary translation by large language
+  models: A multidimensional quality assessment of {Shen Congwen's} border
+  town,'' \emph{Humanities and Social Sciences Communications}, vol.~13, no.
+  628, 2026, doi: 10.1057/s41599-026-06868-y.
+
+\bibitem{tafa2025}
+T.~O. Tafa, S.~Z.~M. Hashim, M.~S. Othman, H.~Alhussian, M.~Nasser, S.~J.
+  Abdulkadir, S.~H. Huspi, S.~O. Adeyemo, and Y.~A. Bena, ``Machine translation
+  performance for low-resource languages: A systematic literature review,''
+  \emph{IEEE Access}, vol.~13, pp. 72\,486--72\,505, 2025, doi:
+  10.1109/ACCESS.2025.3562918.
+
+\bibitem{qorbani2025a}
+A.~Qorbani, R.~Ramezani, A.~Baraani-Dastjerdi, and A.~Kazemi, ``Multilingual
+  neural machine translation for low-resource languages by twinning important
+  nodes,'' \emph{Neurocomputing}, vol. 634, p. 129890, 2025, doi:
+  10.1016/j.neucom.2025.129890.
+
+\bibitem{qorbani2025b}
+------, ``Multilingual neural machine translation by cascading computational
+  graphs,'' \emph{Expert Systems with Applications}, vol. 294, p. 128722, 2025,
+  doi: 10.1016/j.eswa.2025.128722.
+
+\bibitem{zhu2025}
+S.~Zhu, L.~Pan, D.~Jian, and D.~Xiong, ``Overcoming language barriers via
+  machine translation with sparse mixture-of-experts fusion of large language
+  models,'' \emph{Information Processing \& Management}, vol.~62, p. 104078,
+  2025, doi: 10.1016/j.ipm.2025.104078.
+
+\bibitem{cui2025gemmax2}
+M.~Cui, P.~Gao, W.~Liu, J.~Luan, and B.~Wang, ``Multilingual machine
+  translation with open large language models at practical scale: An empirical
+  study,'' in \emph{Proceedings of the 2025 Conference of the Nations of the
+  Americas Chapter of the Association for Computational Linguistics: Human
+  Language Technologies (Volume 1: Long Papers)}, 2025, pp. 5420--5443, doi:
+  10.18653/v1/2025.naacl-long.280.
+
+\bibitem{dmonte2025}
+A.~Dmonte, S.~Satapara, R.~Alsudais, T.~Ranasinghe, M.~Zampieri \emph{et~al.},
+  ``On the effects of machine translation on offensive language detection,''
+  \emph{Social Network Analysis and Mining}, vol.~14, 2025, doi:
+  10.1007/s13278-024-01398-4.
+
+\bibitem{khalilizadeh2025}
+M.~{Khalilizadeh Ganjalikhani} and A.~Hesabi, ``Persian language
+  comprehensibility in machine translation vs. human translation in
+  health-related multilingual context,'' \emph{International Journal of
+  Multilingualism}, vol.~22, no.~4, pp. 2913--2933, 2025, doi:
+  10.1080/14790718.2025.2477139.
+
+\bibitem{ojo2025afrobench}
+J.~Ojo, O.~Ogundepo, A.~Oladipo, K.~Ogueji, J.~Lin, P.~Stenetorp, and D.~I.
+  Adelani, ``{AfroBench}: How good are large language models on {African}
+  languages?'' in \emph{Findings of the Association for Computational
+  Linguistics: ACL 2025}, 2025, pp. 19\,048--19\,095, doi:
+  10.18653/v1/2025.findings-acl.976.
+
+\bibitem{miranda2025filbench}
+L.~J.~V. Miranda, E.~Aco, C.~Manuel, J.~C.~B. Cruz, and J.~M. Imperial,
+  ``{FilBench}: Can {LLMs} understand and generate {Filipino}?'' in
+  \emph{Proceedings of the 2025 Conference on Empirical Methods in Natural
+  Language Processing}, 2025, pp. 2496--2529, {ACL Anthology}
+  2025.emnlp-main.127; arXiv:2508.03523.
+
+\bibitem{han2026mubench}
+W.~Han, Y.~Zhang, Z.~Chen, B.~Liu, H.~Lin, B.~Zhang, T.~Wang, M.~Pechenizkiy,
+  M.~Fang, and Y.~Zheng, ``{MuBench}: Assessment of multilingual capabilities
+  of large language models across 61 languages,'' in \emph{Findings of the
+  Association for Computational Linguistics: ACL 2026}, 2026, pp.
+  16\,163--16\,192, {ACL Anthology} 2026.findings-acl.794; arXiv:2506.19468.
+
+\bibitem{vasselli2026}
+J.~Vasselli, A.~{Mart\'inez Peguero}, F.~Hudi, H.~Sakajo, and T.~Watanabe,
+  ``Measuring linguistic competence of {LLMs} on indigenous languages of the
+  {Americas},'' in \emph{Proceedings of the 19th Conference of the European
+  Chapter of the Association for Computational Linguistics (Volume 2: Short
+  Papers), EACL 2026}, 2026, pp. 287--296, {ACL Anthology} 2026.eacl-short.21.
+
+\bibitem{hofman2026maps}
+O.~Hofman \emph{et~al.}, ``{MAPS}: A multilingual benchmark for agent
+  performance and security,'' in \emph{Findings of the Association for
+  Computational Linguistics: EACL 2026}, 2026, {ACL Anthology}
+  2026.findings-eacl.42; arXiv:2505.15935.
+
+\bibitem{thellmann2026}
+K.~Thellmann, B.~Stadler, M.~F{\"a}rber, and J.~Lehmann, ``Quantifying the
+  impact of translation errors on multilingual {LLM} evaluation,'' in
+  \emph{Proceedings of the 64th Annual Meeting of the Association for
+  Computational Linguistics (Volume 1: Long Papers)}, 2026, pp.
+  41\,311--41\,334, {ACL Anthology} 2026.acl-long.1916; arXiv:2605.24904.
+
+\bibitem{gulmez2026}
+B.~G{\"u}lmez, ``Code generation with large language models: A survey from
+  neural program synthesis to autonomous software development,'' \emph{Applied
+  Intelligence}, vol.~56, no. 200, 2026, doi: 10.1007/s10489-026-07230-0.
+
+\bibitem{powers2020}
+\BIBentryALTinterwordspacing
+D.~M.~W. Powers, ``Evaluation: From precision, recall and {F}-measure to {ROC},
+  informedness, markedness and correlation,'' arXiv:2010.16061, 2020. [Online].
+  Available: \url{https://arxiv.org/abs/2010.16061}
+\BIBentrySTDinterwordspacing
+
+\bibitem{honnibal2020spacy}
+M.~Honnibal, I.~Montani, S.~{Van Landeghem}, and A.~Boyd, ``{spaCy}:
+  Industrial-strength natural language processing in {Python},'' Zenodo, 2020,
+  doi: 10.5281/zenodo.1212303.
+
+\bibitem{efron1993}
+B.~Efron and R.~J. Tibshirani, \emph{An Introduction to the Bootstrap}.\hskip
+  1em plus 0.5em minus 0.4em\relax New York, NY, USA: Chapman \& Hall, 1993.
+
+\bibitem{mcnemar1947}
+Q.~McNemar, ``Note on the sampling error of the difference between correlated
+  proportions or percentages,'' \emph{Psychometrika}, vol.~12, no.~2, pp.
+  153--157, 1947, doi: 10.1007/BF02295996.
+
+\end{thebibliography}
+
+
+\end{document}

@@ -19,4 +19,4 @@ Pooled over six categories (main comparison, fixed before the run):
 - E2 and B2' differ in prompt, source text, output format, pairs read and evidence, so this is a comparison of whole designs. The effect of evidence alone is E2 vs E1.
 - Repeat check: 53 of 60 pairs (88.3%) got the same labels (E1 98.3%, E2 95.0% in RQ1).
 
-Post-hoc check (made after seeing the results, explanation only): 488 of the 494 B2 false positives lie inside the categories the heuristic flagged for that pair, against 139 of 397 for B2'. If labels outside the flagged categories are dropped for every system, pooled F1 is B2 .385, B2' .534, E1 .516, E2 .582; E2 vs B2' is +0.054 (approx. 95% CI 0.001 to 0.105).
+Post-hoc check (made after seeing the results, explanation only): 488 of the 494 B2 false positives lie inside the categories the heuristic flagged for that pair, against 139 of 397 for B2'. If labels outside the flagged categories are dropped for every system, pooled F1 is B2 .385, B2' .534, E1 .516, E2 .582; E2 vs B2' is +0.048 (95% CI -0.002 to 0.095), so not clear in this view.
