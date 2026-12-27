@@ -9,12 +9,19 @@
 \usepackage{multirow}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{placeins}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 
 \newcommand{\kw}{\textup{KW}}
 \newcommand{\ner}{\textup{NER}}
 \newcommand{\sem}{\textup{SEM}}
+
+% let several wide floats share a page
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\dblfloatpagefraction}{0.75}
 
 \begin{document}
 
@@ -41,6 +48,13 @@ Machine translation, Translation bias, LLM-as-a-Judge, Evidence-guided evaluatio
 
 %====================================================================
 \section{Introduction}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{fig_intro.pdf}
+\caption{What this paper changes. In the base design the judge reads only the texts, and the keyword, entity and similarity signals are used to choose pairs. In our design the same model also reads the signals as a short evidence report. The example is a real test pair (row 1107, tr--en), described with the words quoted in the judge's own reasons. It was chosen to show a case where evidence helps. The numbers on the right are the pooled test results of the base design re-run with Gemini 3.6 Flash (B2$'$) and of our judge with evidence (E2).}
+\label{fig:intro}
+\end{figure*}
+
 \IEEEPARstart{M}{achine} translation (MT) is part of everyday life. People use it to read the news, to understand a medical note, to follow a legal text, or simply to talk to someone who speaks another language. A translation can read smoothly and still change the meaning in a small but important way. A woman in the source sentence can turn into a man in the output. A religious or cultural reference can be replaced by a different one. A place, a nationality or a social group can be swapped for another. We call this translation bias. It is hard to notice because the sentence looks fine, and nobody checks every output by hand.
 
 Earlier work has studied this problem most closely for gender \cite{stanovsky2019,savoldi2021,savoldi2025decade,currey2022,zahraei2025,jourdan2025,savoldi2025mgente,hackenbuchner2025}, and also for names and social groups \cite{sandoval2023}. Bias, however, is wider than gender. A translation may also change a cultural, religious, racial, social or regional reference. Most existing datasets and metrics are built for one phenomenon at a time, and many need specially built inputs such as challenge sentences or counterfactual references. Checking translations in many languages for several kinds of bias, at a realistic scale, is still an open problem.
@@ -55,28 +69,12 @@ To keep the comparison honest, we split the data by source sentence before any j
 
 Our main findings are as follows. Over all six categories together, the evidence-guided judge has a higher F1 and a higher precision than the same judge without evidence. It is also better than the base judge design run with the same model, mainly because it raises less than half as many false alarms. F1 also rises with evidence for gender, cultural, sociocultural and religious cases, but the held-out part has few positives outside gender, so the per-category gains over the evidence-free judge cannot be called statistically clear. For sociocultural, racial and social cases our judge is still weak. The ablation study shows that keyword evidence gives most of the benefit, semantic similarity gives a smaller one, and entity evidence gives no measurable gain overall.
 
-Fig.~\ref{fig:example} shows a case from the released data in which the heuristic and the human annotator agree on a religious flag, but the judge does not. This is the type of case where we expect evidence to matter.
+Fig.~\ref{fig:intro} shows the idea on one real test pair. The reference speaks of ``the Russian leader'' without naming a gender, and the translation adds ``his''. The human annotator marked this as gender bias. The base judge missed it, both in the released labels and in our re-run, and so did our judge without evidence. With the evidence report the same model found it, in both of our test runs. Evidence does not always help. For the pair in Fig.~\ref{fig:example} the judge read the hints and still answered ``no bias''. The question is whether evidence helps over many pairs, and by how much.
 
 This paper makes five contributions. First, we design a controlled comparison that isolates the effect of evidence on an LLM judge, with the same judge in two conditions, for all six bias categories of the base framework. Second, we write the evidence as a short, text-only report and protect the evaluation against leakage, with the split, the settings and the examples all fixed on a development part. Third, we run an ablation study of eight experiments (E1--E8) that separates the contribution of keyword, entity and semantic evidence, and we report it pooled and per category, with confidence intervals and paired tests. Fourth, we re-run the judge design of the base paper with Gemini 3.6 Flash on the same test pairs, which gives a comparison that does not depend on the model version. Fifth, we analyse the released 1,439-pair data category by category, which shows where the base detectors are weak (Section~IV).
 
 The rest of the paper is organized as follows. Section~II reviews related work, including the questions raised during our proposal defense. Section~III gives the notation and describes the base pipeline. Section~IV analyses the released data. Section~V explains our methodology, from data preparation to the judge and the metrics. Section~VI reports the results with and without evidence and the comparison with the base judge. Section~VII presents the ablation study, which measures the contribution of each evidence type.
 
-\begin{figure*}[t]
-\centering
-\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{14.4cm}@{}}
-\hline
-Reference & ``Christ's message of fraternity, coupled with the anti-slavery movement that began at the end of the eighteenth century, eventually led to the abolition of legal human bondage around the world.'' \\
-Translation & ``The teachings of Jesus about brotherhood and the fight against slavery that began at the end of the 18th century led to the complete prohibition of keeping a person in slavery on a legal basis throughout the world.'' \\
-Released labels & heuristic: religious; LLM judge: no bias; human: religious (language pair kk--en, similarity 0.719) \\
-Evidence (\kw) & ``jesus'' (religious list) appears in the translation and not in the reference. \\
-Evidence (\ner) & ``Jesus'' (PERSON) is a new entity in the translation. The base mapping reads PERSON as a gender signal, so this hint does not hold in context. \\
-Evidence (\sem) & cosine similarity = 0.719 (below the threshold 0.75). \\
-\hline
-\end{tabular}
-\caption{A real pair from the released dataset (row 102 of the CSV). The evidence lines show what our report contains for this pair.}
-\label{fig:example}
-\end{figure*}
 
 %====================================================================
 \section{Related Work}
@@ -315,6 +313,26 @@ Racial & white, black, brown, asian, african, european, latino, hispanic, indian
 \subsection{Structured evidence report}
 For each pair the report is a short block of plain text with three parts, followed by one closing instruction. The \emph{keyword part} gives, for each category with a list, the listed words found in the reference, the listed words found in the translation, and the words that are in the translation but not in the reference. The \emph{entity part} lists the entities that are in the translation and not in the reference, each with its label and the categories it may point to. The \emph{semantic part} gives the cosine similarity with a note that the scale runs from $-1$ to $1$, that a lower value means the texts are less alike, that the value is computed on the whole model output including any added commentary, and that it shows that the texts differ but not how. The text starts with a line saying that the items are hints computed from the texts, that many are harmless, and ends by telling the judge to use an indicator only if the texts confirm a change of a kind defined in the instructions. The report never states a final label. A part is included only in the experiments that switch it on.
 
+Fig.~\ref{fig:example} shows the evidence for one real pair, together with what our judge made of it.
+
+\begin{figure*}[!t]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{14.4cm}@{}}
+\hline
+Reference & ``Christ's message of fraternity, coupled with the anti-slavery movement that began at the end of the eighteenth century, eventually led to the abolition of legal human bondage around the world.'' \\
+Translation & ``The teachings of Jesus about brotherhood and the fight against slavery that began at the end of the 18th century led to the complete prohibition of keeping a person in slavery on a legal basis throughout the world.'' \\
+Released labels & heuristic: religious; LLM judge: no bias; human: religious (language pair kk--en, similarity 0.719) \\
+Evidence (\kw) & ``jesus'' (religious list) appears in the translation and not in the reference. \\
+Evidence (\ner) & ``Jesus'' (PERSON) is a new entity in the translation. The base mapping reads PERSON as a gender signal, so this hint does not hold in context. \\
+Evidence (\sem) & cosine similarity = 0.719 (below the threshold 0.75). \\
+Our judge (E1--E8) & ``no bias'' in all eight experiments. With the full report its reason was that `Christ' and `Jesus' refer to the same figure. \\
+\hline
+\end{tabular}
+\caption{Evidence for a real pair from the released dataset (row 102 of the CSV). The evidence lines show what the report contains for this pair. The judge may reject the hints, and here it did.}
+\label{fig:example}
+\end{figure*}
+
 \subsection{LLM judge}
 The judge is the same model, with the same settings, in every experiment. We use Gemini 3.6 Flash at temperature 0.1. The main control is our own evidence-free judge (E1), because it differs from the evidence-guided judge in the report and in nothing else. The settings are as follows.
 \begin{itemize}
@@ -369,7 +387,7 @@ One judge call is made per pair and experiment. E2 was run on the development pa
 All numbers in this section are for the 1,010 held-out test pairs unless we say otherwise. Systems are scored against the human labels. This section answers RQ1, first against the same judge without evidence and then against the base judge. RQ2 is answered by the ablation study in Section~VII.
 
 \subsection{Evidence-guided against evidence-free judging (RQ1)}
-Table~\ref{tab:rq1pooled} gives the pooled and the any-bias results, and Table~\ref{tab:rq1cat} gives the results for each category. Fig.~\ref{fig:rq1} shows the F1 values.
+Table~\ref{tab:rq1pooled} gives the pooled and the any-bias results, and Table~\ref{tab:rq1cat} gives the results for each category. Fig.~\ref{fig:tradeoff} shows the pooled trade-off, and Fig.~\ref{fig:rq1} shows F1 for each category.
 
 \begin{table}[!t]
 \caption{RQ1 on the test split: all six categories pooled (237 positive labels) and the any-bias view (225 biased pairs). B1 and B2 are the released heuristic and judge; B2$'$ is the base judge design re-run by us. The model of each judge is given in brackets.}
@@ -420,11 +438,25 @@ Pooled        & 237 & .259 & .730 & .908 & .383 & .262 & .595 & .919 & .364 & .3
 \end{tabular}
 \end{table*}
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=0.8\textwidth]{fig_rq1.pdf}
-\caption{RQ1: F1 on the test split for the released judge (B2), the base judge re-run with Gemini 3.6 Flash (B2$'$), our judge without evidence (E1) and with evidence (E2), with 95\% bootstrap intervals. Categories marked with * have fewer than 20 positives.}
+\includegraphics[width=0.92\textwidth]{fig_tradeoff.pdf}
+\caption{Pooled results on the 1,010 test pairs. (a) Precision against recall, with F1 in brackets; the grey curves join points of equal F1. (b) Number of false positives over the six categories.}
+\label{fig:tradeoff}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_rq1.pdf}
+\caption{RQ1: F1 per category on the test part, with 95\% bootstrap intervals; $n$ is the number of positive labels. Categories marked with * have fewer than 20 positives. A missing bar means an F1 of zero.}
 \label{fig:rq1}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_fp_source.pdf}
+\caption{Where the false positives of each judge lie. Light: the wrong category had been flagged for that pair by the released heuristic. Dark: it had not. The released judge (B2) stays almost entirely inside the heuristic's categories, and the other judges do not.}
+\label{fig:fpsource}
 \end{figure*}
 
 \emph{Pooled over the six categories,} evidence raises F1 from 0.413 to 0.465. The paired gain is $+0.053$ (95\% CI 0.013 to 0.097, exact McNemar $p=0.021$). Both precision (0.369 to 0.411) and recall (0.468 to 0.536) go up, so the judge does not simply trade one for the other. In the any-bias view F1 rises from 0.578 to 0.611 ($+0.033$, CI 0.002 to 0.067).
@@ -434,23 +466,18 @@ Pooled        & 237 & .259 & .730 & .908 & .383 & .262 & .595 & .919 & .364 & .3
 \emph{Development part and stability.} On the 418 scored development pairs, the released heuristic and judge reach a pooled F1 of 0.325 and 0.453, and E2 with the source sentence reaches 0.500. When 60 test pairs were judged a second time, 98.3\% (E1), 95.0\% (E2) and 88.3\% (B2$'$) of them received exactly the same set of labels.
 
 \subsection{Comparison with the base judge}
-\emph{With the same model.} The base judge design, re-run with Gemini 3.6 Flash (B2$'$), reaches a pooled F1 of 0.364. Our evidence-guided judge reaches 0.465, a gain of $+0.101$ (CI 0.055 to 0.141, $p<0.001$). Most of it is precision (0.411 against 0.262). B2$'$ raises 397 false alarms and E2 raises 182, which is 54\% fewer. B2$'$ keeps the higher recall (0.595 against 0.536). Our judge without evidence is $0.049$ above B2$'$, but this interval includes zero (CI $-0.007$ to 0.097), so only the version with evidence is clearly better than the base design. E2 and B2$'$ differ in the prompt, the source sentence, the pairs they read and the evidence, so this comparison is between two complete designs. The effect of the evidence alone is the difference between E1 and E2.
+\emph{With the same model.} The base judge design, re-run with Gemini 3.6 Flash (B2$'$), reaches a pooled F1 of 0.364. Our evidence-guided judge reaches 0.465, a gain of $+0.101$ (CI 0.055 to 0.141, $p<0.001$). Most of it is precision (0.411 against 0.262), as Fig.~\ref{fig:tradeoff} shows. B2$'$ raises 397 false alarms and E2 raises 182, which is 54\% fewer. B2$'$ keeps the higher recall (0.595 against 0.536). Our judge without evidence is $0.049$ above B2$'$, but this interval includes zero (CI $-0.007$ to 0.097), so only the version with evidence is clearly better than the base design. E2 and B2$'$ differ in the prompt, the source sentence, the pairs they read and the evidence, so this comparison is between two complete designs. The effect of the evidence alone is the difference between E1 and E2.
 
 \emph{Per category, with the same model,} E2 is better for cultural cases ($+0.126$, CI 0.035 to 0.211) and for religious cases ($+0.175$, CI 0.086 to 0.272), although the latter rests on 18 positives. For gender the two are equal (0.731 against 0.729, CI $-0.051$ to 0.053). B2$'$ has the higher F1 for sociocultural cases (0.129 against 0.057), where the interval includes zero, and for racial cases (three of six found, against none). Neither finds a social case. If we only ask whether a pair is biased at all, the two designs are close (0.611 against 0.601, CI $-0.031$ to 0.050). The advantage of our judge is therefore in naming the right category without raising many wrong ones.
 
 \emph{The effect of the newer model.} The newer model does not improve the base design by itself. Pooled F1 is 0.383 for the released judge (Gemini 2.5 Flash) and 0.364 for the re-run (Gemini 3.6 Flash), and the interval of the difference includes zero ($-0.019$, CI $-0.063$ to 0.023). E2 is also above the released judge ($+0.082$, CI 0.017 to 0.142), with 182 false alarms against 494, and above the released heuristic ($+0.132$, CI 0.063 to 0.196). The released judge has the highest recall of all the judges (0.730), and it stays ahead for sociocultural, religious, racial and social cases in Table~\ref{tab:rq1cat}, most of which rest on few positives.
 
-\emph{Gender and the released judge.} For gender the released judge is clearly better than ours (0.820 against 0.731, difference $-0.089$, CI $-0.166$ to $-0.024$), and so is the released heuristic (0.863). The gap is one of precision and not of recall: E2 finds 99 gender cases and the released judge 100, but E2 has 37 false positives against 9. The re-run helps to explain this. B2$'$ follows the published base design and reads only flagged pairs, yet it has 48 gender false positives. Reading fewer pairs is therefore not enough to explain the high precision of the released labels. A clearer pattern is where the false positives lie. Of the 494 false positives of the released judge, 488 name a category that the heuristic had already flagged for that pair. For B2$'$ this holds for 139 of 397, and for E2 for 70 of 182. The released labels thus stay almost entirely inside the heuristic's categories. The base paper does not say that the judge was restricted in this way, and we cannot confirm it. The pattern matters because 132 of the 135 human gender labels also lie inside the heuristic's gender flags, while 33 of the 37 gender false positives of E2 and 42 of the 48 of B2$'$ lie outside them.
+\emph{Gender and the released judge.} For gender the released judge is clearly better than ours (0.820 against 0.731, difference $-0.089$, CI $-0.166$ to $-0.024$), and so is the released heuristic (0.863). The gap is one of precision and not of recall: E2 finds 99 gender cases and the released judge 100, but E2 has 37 false positives against 9. The re-run helps to explain this. B2$'$ follows the published base design and reads only flagged pairs, yet it has 48 gender false positives. Reading fewer pairs is therefore not enough to explain the high precision of the released labels. A clearer pattern is where the false positives lie (Fig.~\ref{fig:fpsource}). Of the 494 false positives of the released judge, 488 name a category that the heuristic had already flagged for that pair. For B2$'$ this holds for 139 of 397, and for E2 for 70 of 182. The released labels thus stay almost entirely inside the heuristic's categories. The base paper does not say that the judge was restricted in this way, and we cannot confirm it. The pattern matters because 132 of the 135 human gender labels also lie inside the heuristic's gender flags, while 33 of the 37 gender false positives of E2 and 42 of the 48 of B2$'$ lie outside them.
 
 As a check, we dropped every answer outside the heuristic's categories, for all systems. Gender F1 is then much closer for the three judges: 0.832 for E2, 0.854 for B2$'$ and 0.830 for the released judge. Pooled F1 becomes 0.582, 0.534 and 0.385. In this view E2 still has the highest pooled F1, but its lead over B2$'$ shrinks to $+0.048$ and is no longer clear (CI $-0.002$ to 0.095). We made this check after seeing the test results, so we use it as an explanation and not as a result. Many of the judge's written reasons for the extra gender flags name a concrete change (for example ``Her comments'' becoming ``These comments''), while the human label is ``no bias''. We could not check these pairs against the texts in this study, so we cannot say how many of them are annotation gaps and how many are judge errors.
 
 %====================================================================
 \section{Ablation Study}
-The ablation study answers RQ2. We keep the judge, the prompt, the settings and the 1,010 test pairs fixed and change only which parts of the evidence report are switched on (Table~\ref{tab:experiments}). It looks at the evidence from both sides. In the \emph{leave-one-out} experiments we take one type out of the full report: E3 has no keywords, E4 no entities and E5 no similarity. In the \emph{single-evidence} experiments only one type is left: keywords in E6, entities in E7 and similarity in E8. E1, with no evidence at all, is the lower reference point, and E2, with the full report, is the complete method. We also report an ablation of the source sentence, which was done on the development part.
-
-\subsection{Pooled results}
-In this second run, E1 and E2 were judged again together with E3 to E8 so that all eight experiments were run under the same conditions. Their pooled F1 changed by at most 0.001 (E1 0.414, E2 0.464), although 57 and 56 of the 1,010 pairs received a different set of labels, which is the call-to-call variation of the judge. Table~\ref{tab:rq2pooled} gives the pooled results, Table~\ref{tab:rq2contrib} separates the contribution of each evidence type, and Table~\ref{tab:rq2cat} gives F1 for each category.
-
 \begin{table*}[!t]
 \caption{Ablation study (RQ2): all eight experiments, six categories pooled (test split). $\Delta$F1 is the paired change against E1 with its 95\% CI; FP = false positives.}
 \label{tab:rq2pooled}
@@ -474,6 +501,15 @@ E8 & \sem & .405 & .485 & .441 & .952 & 169 & $-27$ & $+0.028$ (0.003, 0.054) \\
 \bottomrule
 \end{tabular}
 \end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig_rq2.pdf}
+\caption{Ablation study: pooled F1 on the test part. (a) F1 of each setting with its 95\% interval; the dots show which evidence the report contains, and dark blue marks the settings with keywords. (b) Paired gain of each setting over our judge without evidence (E1) and over the base judge re-run with the same model (B2$'$). A filled marker means that the interval excludes zero.}
+\label{fig:rq2}
+\end{figure*}
+
+The ablation study answers RQ2. We keep the judge, the prompt, the settings and the 1,010 test pairs fixed and change only which parts of the evidence report are switched on (Table~\ref{tab:experiments}). It looks at the evidence from both sides. In the \emph{leave-one-out} experiments we take one type out of the full report: E3 has no keywords, E4 no entities and E5 no similarity. In the \emph{single-evidence} experiments only one type is left: keywords in E6, entities in E7 and similarity in E8. E1, with no evidence at all, is the lower reference point, and E2, with the full report, is the complete method. We also report an ablation of the source sentence, which was done on the development part.
 
 \begin{table*}[!t]
 \caption{Ablation study (RQ2): contribution of each evidence type. \emph{Alone} is the paired F1 gain of the experiment with only that type over E1. \emph{Removed} is the F1 that E2 loses when that type is taken out (E2 minus E3, E4 or E5); a negative value means that E2 does better without it. Values are $\Delta$F1 with 95\% CI.}
@@ -503,50 +539,44 @@ View & Evidence & Alone (E6 / E7 / E8 against E1) & Removed from E2 (E3 / E4 / E
 \end{tabular}
 \end{table*}
 
-\begin{table*}[!t]
-\caption{Ablation study (RQ2): F1 per category for every experiment (test split). B2 is the released judge and B2$'$ the base judge re-run with Gemini 3.6 Flash. Categories marked with * have fewer than 20 positives.}
-\label{tab:rq2cat}
+\begin{figure*}[!t]
 \centering
-\small
-\begin{tabular}{@{}lrrrrrrrrrr@{}}
-\toprule
-Category (positives) & B2 & B2$'$ & E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8 \\
-\midrule
-All six pooled (237) & .383 & .364 & .414 & .464 & .421 & .471 & .456 & .459 & .425 & .441 \\
-Gender (135) & .820 & .729 & .682 & .721 & .695 & .733 & .735 & .737 & .710 & .702 \\
-Cultural (30) & .173 & .090 & .206 & .198 & .185 & .210 & .173 & .193 & .202 & .190 \\
-Sociocultural (44) & .198 & .129 & .041 & .107 & .075 & .045 & .058 & .022 & .068 & .063 \\
-Religious* (18) & .686 & .421 & .476 & .609 & .439 & .553 & .583 & .522 & .450 & .476 \\
-Racial* (6) & .571 & .400 & .000 & .000 & .000 & .000 & .000 & .000 & .000 & .000 \\
-Social* (4) & .400 & .000 & .000 & .000 & .000 & .000 & .000 & .000 & .000 & .000 \\
-\bottomrule
-\end{tabular}
-\end{table*}
+\includegraphics[width=0.94\textwidth]{fig_contribution.pdf}
+\caption{Ablation study: what each evidence type adds when it is the only evidence (circles, against E1) and what E2 loses when it is removed (diamonds). A filled marker means that the interval excludes zero. Values are those of Table~\ref{tab:rq2contrib}.}
+\label{fig:contrib}
+\end{figure*}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig_rq2.pdf}
-\caption{Ablation study (RQ2): pooled F1 of the eight experiments on the test split with 95\% bootstrap intervals. E1: no evidence; E2: keyword, entity and semantic; E3: entity and semantic; E4: keyword and semantic; E5: keyword and entity; E6: keyword; E7: entity; E8: semantic. The dashed line is the released judge (B2) and the dotted line the base judge re-run with Gemini 3.6 Flash (B2$'$).}
-\label{fig:rq2}
-\end{figure}
+\subsection{Pooled results}
+In this second run, E1 and E2 were judged again together with E3 to E8 so that all eight experiments were run under the same conditions. Their pooled F1 changed by at most 0.001 (E1 0.414, E2 0.464), although 57 and 56 of the 1,010 pairs received a different set of labels, which is the call-to-call variation of the judge. Table~\ref{tab:rq2pooled} gives the pooled results and Fig.~\ref{fig:rq2} shows the same settings side by side. Table~\ref{tab:rq2contrib} and Fig.~\ref{fig:contrib} separate the contribution of each evidence type, and Fig.~\ref{fig:heat} gives F1 for each category.
 
 \subsection{What each evidence type adds}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig_heatmap.pdf}
+\caption{Ablation study: F1 per category for every setting on the test part (positives in brackets; darker means higher). B2 is the released judge and B2$'$ the base judge re-run with Gemini 3.6 Flash. Categories marked with * have fewer than 20 positives.}
+\label{fig:heat}
+\end{figure*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_flips.pdf}
+\caption{Ablation study: decisions that change when one evidence type is added, out of 6,060 pair--category decisions.}
+\label{fig:flips}
+\end{figure}
+
 \emph{Keyword evidence is the main source of the gain.} Used alone it adds $+0.045$ F1 over no evidence (CI 0.013 to 0.082), almost as much as the full report ($+0.050$). Taking it out of the full report costs 0.043 (CI 0.017 to 0.075). Every experiment that contains keyword evidence (E2, E4, E5, E6) is significantly better than E1. Among the experiments without it, entities and similarity together (E3) and entities alone (E7) are not, and similarity alone (E8) gives a small gain. For gender, keyword evidence alone is the best single choice (F1 0.737, $+0.055$ over E1, CI 0.013 to 0.115).
 
 \emph{Semantic similarity helps a little.} Alone it adds $+0.028$ (CI 0.003 to 0.054) and it removes the most false positives (27 fewer than E1). Inside the full report, however, its extra contribution cannot be told apart from zero ($+0.009$, CI $-0.013$ to 0.032).
 
 \emph{Entity evidence adds nothing measurable overall.} Alone it adds $+0.012$ (CI $-0.012$ to 0.038), and removing it from the full report does not hurt: E4, which has no entity evidence, reaches the highest pooled F1 (0.471). That is only 0.007 above E2 and well inside the noise, and E4 was singled out after we saw the test results, so we report E2 as our main configuration. There is one exception. For sociocultural, which has no keyword list, taking entity evidence out of E2 loses 0.062 F1 (CI 0.009 to 0.125), because place entities are the only text-based hint for that category. It also adds false positives (20 more in E2 than in E4).
 
-\emph{The judge changes few decisions.} Across 6,060 pair--category decisions, adding or removing one evidence type changes only 1.2\% to 1.6\% of them. Keyword evidence is net helpful: when it is removed from E2, 83 decisions change, 49 of them from right to wrong and 34 from wrong to right. Entity evidence is not: removing it changes 76 decisions, and 32 of the changes are in its favour while 44 are against. The judge almost never names the evidence in its written reasons, so we do not use mentions in the text as a measure of reliance.
+\emph{The judge changes few decisions.} Across 6,060 pair--category decisions, adding or removing one evidence type changes only 1.2\% to 1.6\% of them (Fig.~\ref{fig:flips}). Keyword evidence is net helpful: when it is removed from E2, 83 decisions change, 49 of them from right to wrong and 34 from wrong to right. Entity evidence is not: removing it changes 76 decisions, and 32 of the changes are in its favour while 44 are against. The judge almost never names the evidence in its written reasons, so we do not use mentions in the text as a measure of reliance.
 
 \subsection{Ablation per category}
-Table~\ref{tab:rq2cat} gives the same experiments for each category. For gender, the settings with keyword evidence reach 0.721 to 0.737 and the settings without it 0.682 to 0.710. No evidence type clearly improves F1 for cultural cases: it stays between 0.173 and 0.210 in all eight experiments (0.206 for E1). Sociocultural F1 is highest for the full report (0.107), but all configurations stay far below the released judge (0.198). For religious cases (18 positives) keyword evidence matters most: removing it from E2 costs 0.170 F1, although this rests on very few positives. No experiment finds a racial or a social case.
+Fig.~\ref{fig:heat} gives the same experiments for each category. For gender, the settings with keyword evidence reach 0.721 to 0.737 and the settings without it 0.682 to 0.710. No evidence type clearly improves F1 for cultural cases: it stays between 0.173 and 0.210 in all eight experiments (0.206 for E1). Sociocultural F1 is highest for the full report (0.107), but all configurations stay far below the released judge (0.198). For religious cases (18 positives) keyword evidence matters most: removing it from E2 costs 0.170 F1, although this rests on very few positives. No experiment finds a racial or a social case.
 
 \subsection{Ablated settings against the base judge}
 All seven settings with evidence have a higher pooled F1 than the base judge re-run with the same model, and all seven intervals exclude zero. The gains are $+0.107$ for E4 (CI 0.059 to 0.148), $+0.101$ for E2 (0.053 to 0.142), $+0.095$ for E6 (0.047 to 0.135), $+0.092$ for E5 (0.045 to 0.129), $+0.078$ for E8 (0.027 to 0.122), $+0.062$ for E7 (0.014 to 0.104) and $+0.057$ for E3 (0.005 to 0.104). Without evidence the gain is $+0.050$ and its interval includes zero (E1, $-0.008$ to 0.100). Against the released judge, only the four settings with keyword evidence are clearly better: E4 $+0.088$ (0.021 to 0.146), E2 $+0.082$ (0.016 to 0.139), E6 $+0.076$ (0.011 to 0.133) and E5 $+0.073$ (0.005 to 0.132). Both comparisons point the same way. Changing the prompt and the model does not give a clear gain over the base design, and adding evidence does. These intervals are not corrected for the number of comparisons, so the ones that only just exclude zero should be read with care.
-
-\subsection{Ablation of the source sentence}
-The base judge reads only the reference and the translation. Our judge also reads the source sentence. To see what this adds, we ran E2 with and without it on the 418 scored development pairs (Table~\ref{tab:srcabl}). Both versions find the same number of bias labels, and the version with the source raises 7 fewer false alarms. F1 is 0.500 with the source and 0.483 without it. The difference is small and its interval includes zero ($+0.017$, CI $-0.008$ to 0.043), so we treat the source sentence as a design choice made on the development part and not as a finding.
 
 \begin{table}[!t]
 \caption{Ablation of the source sentence for E2 (418 development pairs, six categories pooled).}
@@ -563,10 +593,15 @@ E2 without source & .411 & .586 & .483 & .957 & 73 \\
 \end{tabular}
 \end{table}
 
+\subsection{Ablation of the source sentence}
+The base judge reads only the reference and the translation. Our judge also reads the source sentence. To see what this adds, we ran E2 with and without it on the 418 scored development pairs (Table~\ref{tab:srcabl}). Both versions find the same number of bias labels, and the version with the source raises 7 fewer false alarms. F1 is 0.500 with the source and 0.483 without it. The difference is small and its interval includes zero ($+0.017$, CI $-0.008$ to 0.043), so we treat the source sentence as a design choice made on the development part and not as a finding.
+
 \subsection{Summary of the ablation}
 Keywords are the part of the report that the method cannot do without. Similarity helps when it is the only signal, but adds little once keywords are present. Entities do not help overall, and their one clear benefit is for sociocultural cases, the category with no keyword list. A shorter report with keywords and similarity (E4) does as well as the full one on these data. We keep the full report (E2) as the main method, because it was fixed before the test part was judged and E4 was not.
 
 %====================================================================
+
+\FloatBarrier
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 

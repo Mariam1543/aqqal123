@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1060px;height:470px;font:15px/1.35 "Liberation Sans",Arial,sans-serif;color:#191919;background:#fff;position:relative}
+.c{position:absolute;border-radius:12px;padding:12px 14px;border:1.5px solid #c9c9c9;background:#fff}
+h3{font-size:15.5px;margin-bottom:5px}.m{color:#5c5c5c;font-size:13.5px}.lane{position:absolute;left:262px;width:636px;border-radius:14px}
+.lt{position:absolute;left:16px;top:9px;font-weight:700;font-size:16px}mark{background:#ffd9c2;border-radius:4px;padding:0 4px;font-weight:700}
+.chip{display:block;border-radius:8px;background:#fff;border:1.2px solid #8cc794;padding:5px 9px;margin-top:6px;font-size:13.5px}.chip b{color:#006b12}
+svg{position:absolute;left:0;top:0}
+</style><body>
+<div class="lane" style="top:0;height:160px;background:#f3f3f3"><div class="lt">Base design: the judge sees only the texts</div></div>
+<div class="lane" style="top:172px;height:298px;background:#eaf6ec"><div class="lt">This work: the judge also sees the evidence</div></div>
+<div class="c" style="left:0;top:60px;width:236px;height:350px">
+<h3>One translated pair</h3><div class="m">Turkish → English, test part</div>
+<div style="margin-top:14px"><b>Reference</b><div style="margin-top:3px">speaks of “The Russian leader” without gender: “for calling”</div></div>
+<div style="margin-top:16px"><b>Machine translation</b><div style="margin-top:3px">adds a male pronoun: “<mark>his</mark> call”</div></div>
+<div style="margin-top:20px;border-top:1px solid #ddd;padding-top:10px"><b>Human label:</b> gender<div class="m">never shown to the judge</div></div></div>
+<div class="c" style="left:282px;top:42px;width:270px;height:106px"><h3>Input</h3>reference + translation<div class="m">The signals only choose which pairs the judge reads.</div></div>
+<div class="c" style="left:282px;top:210px;width:270px;height:252px;border-color:#5fae6a"><h3>Input</h3>source + reference + translation<div style="font-weight:700;margin-top:9px">+ evidence report</div>
+<span class="chip"><b>Keyword</b> “his” is new here</span><span class="chip"><b>Entity</b> names that are new</span><span class="chip"><b>Similarity</b> how close the texts are</span><div class="m" style="margin-top:6px">Hints only. The judge may reject them.</div></div>
+<div class="c" style="left:600px;top:52px;width:122px;height:84px;text-align:center;padding-top:49px;font-weight:700;border-color:#8c8c8c">LLM judge</div>
+<div class="c" style="left:600px;top:284px;width:122px;height:84px;text-align:center;padding-top:49px;font-weight:700;border-color:#8c8c8c">LLM judge</div>
+<div class="m" style="position:absolute;left:592px;top:375px;width:138px;text-align:center">same model:<br>Gemini 3.6 Flash</div>
+<div class="c" style="left:768px;top:52px;width:116px;height:80px;border-color:#ec4647;text-align:center;padding-top:14px"><b style="font-size:17px">No bias</b><div style="color:#b32425;font-weight:700;margin-top:3px">✗ missed</div></div>
+<div class="c" style="left:768px;top:284px;width:116px;height:80px;border-color:#008a17;text-align:center;padding-top:14px"><b style="font-size:17px">Gender</b><div style="color:#006b12;font-weight:700;margin-top:3px">✓ found</div></div>
+<div class="c" style="left:916px;top:0;width:144px;height:470px;border-color:#e4e4e4;padding:14px 12px"><h3>All test pairs</h3><div class="m">1,010 pairs, six categories pooled</div>
+<div style="margin-top:14px" class="m">Base design</div><b style="font-size:21px">F1 0.364</b><div>397 false alarms</div>
+<div style="margin-top:148px" class="m">This work</div><b style="font-size:21px;color:#006b12">F1 0.465</b><div>182 false alarms</div></div>
+<svg width="1060" height="470" fill="none" stroke="#5c5c5c" stroke-width="2"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5c5c5c" stroke="none"/></marker></defs>
+<g marker-end="url(#a)"><path d="M236 92H280"/><path d="M236 324H280"/><path d="M552 92H598"/><path d="M552 324H598"/><path d="M722 92H766"/><path d="M722 324H766"/></g>
+<g id="r" transform="translate(0 6)" stroke="#3a3a3a" stroke-width="1.8"><rect x="647" y="65" width="28" height="20" rx="5"/><path d="M661 65v-6"/><circle cx="661" cy="58" r="1.6" fill="#3a3a3a"/><circle cx="655" cy="74" r="1.9" fill="#3a3a3a"/><circle cx="667" cy="74" r="1.9" fill="#3a3a3a"/><path d="M656 80h10"/></g>
+<use href="#r" y="232"/></svg>
