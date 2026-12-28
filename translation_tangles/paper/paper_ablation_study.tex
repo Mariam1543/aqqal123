@@ -10,6 +10,7 @@
 \usepackage[table]{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{placeins}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 
@@ -542,7 +543,7 @@ The ablation study answers RQ2 in one place. An ablation changes one component a
 E1, with no evidence, is the lower reference point and E2, with the full report, is the complete method. We also report an ablation of the source sentence, which was done on the development part. Table~\ref{tab:ablation} puts all settings next to the two base-paper systems. The base paper rows (B1, B2) are shaded grey, and our main configuration (E2) is shaded green and set in bold.
 
 \begin{table*}[!t]
-\caption{Ablation study (RQ2) on the test split, six categories pooled. \textbf{Grey: base paper (B1 released heuristic, B2 released judge). Green and bold: our main configuration (E2).} For the leave-one-out settings the last column is the F1 that E2 loses when the evidence type is removed; a negative value means that E2 does better without it. For the single-evidence settings it is the paired F1 gain over E1. Values are $\Delta$F1 with 95\% CI; FP = false positives.}
+\caption{Ablation study (RQ2) on the test split, six categories pooled. \textbf{Grey: base paper (B1 released heuristic, B2 released judge). Green and bold: our main configuration (E2).} For E2 the last column is the paired gain over E1. For the leave-one-out settings it is the F1 that E2 loses when the evidence type is removed; a negative value means that E2 does better without it. For the single-evidence settings it is the paired F1 gain over E1 as well. Values are $\Delta$F1 with 95\% CI; FP = false positives.}
 \label{tab:ablation}
 \centering
 \small
@@ -550,10 +551,10 @@ E1, with no evidence, is the lower reference point and E2, with the full report,
 \toprule
 ID & Evidence in the report & P & R & F1 & FP & & $\Delta$F1 (95\% CI) \\
 \midrule
-\cellcolor{gray!20}B1 & \cellcolor{gray!20}released heuristic (base) & \cellcolor{gray!20}.203 & \cellcolor{gray!20}.920 & \cellcolor{gray!20}.333 & \cellcolor{gray!20}855 & \cellcolor{gray!20} & \cellcolor{gray!20} \\
-\cellcolor{gray!20}B2 & \cellcolor{gray!20}released judge (base) & \cellcolor{gray!20}.259 & \cellcolor{gray!20}.730 & \cellcolor{gray!20}.383 & \cellcolor{gray!20}494 & \cellcolor{gray!20} & \cellcolor{gray!20} \\
-E1 & none (no evidence) & .366 & .477 & .414 & 196 & & \\
-\cellcolor{green!15}\textbf{E2} & \cellcolor{green!15}\textbf{\kw + \ner + \sem\ (full report)} & \cellcolor{green!15}\textbf{.410} & \cellcolor{green!15}\textbf{.536} & \cellcolor{green!15}\textbf{.464} & \cellcolor{green!15}\textbf{183} & \cellcolor{green!15}\textbf{} & \cellcolor{green!15}\textbf{} \\
+\cellcolor{gray!20}B1 & \cellcolor{gray!20}released heuristic (base) & \cellcolor{gray!20}.203 & \cellcolor{gray!20}.920 & \cellcolor{gray!20}.333 & \cellcolor{gray!20}855 & \cellcolor{gray!20} & \cellcolor{gray!20}base paper, not part of the ablation \\
+\cellcolor{gray!20}B2 & \cellcolor{gray!20}released judge (base) & \cellcolor{gray!20}.259 & \cellcolor{gray!20}.730 & \cellcolor{gray!20}.383 & \cellcolor{gray!20}494 & \cellcolor{gray!20} & \cellcolor{gray!20}base paper, not part of the ablation \\
+E1 & none (no evidence) & .366 & .477 & .414 & 196 & & reference point \\
+\cellcolor{green!15}\textbf{E2} & \cellcolor{green!15}\textbf{\kw + \ner + \sem\ (full report)} & \cellcolor{green!15}\textbf{.410} & \cellcolor{green!15}\textbf{.536} & \cellcolor{green!15}\textbf{.464} & \cellcolor{green!15}\textbf{183} & & \cellcolor{green!15}\textbf{$+0.050$ (0.017, 0.091) against E1} \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Leave-one-out (one evidence type removed from E2)}} \\
 E3 & \ner + \sem \quad (no keywords) & .380 & .473 & .421 & 183 & & $+0.043$ (0.017, 0.075) \\
@@ -582,7 +583,7 @@ E8 & \sem\ only & .405 & .485 & .441 & 169 & & $+0.028$ (0.003, 0.054) \\
 \subsection{Ablation of the source sentence}
 The base judge reads only the reference and the translation. Our judge also reads the source sentence. To see what this adds, we ran E2 with and without it on the 418 scored development pairs (Table~\ref{tab:srcabl}). Both versions have the same recall, and the version with the source raises 7 fewer false alarms. F1 is 0.500 with the source and 0.483 without it. The difference is small and its interval includes zero ($+0.017$, CI $-0.008$ to 0.043), so we treat the source sentence as a design choice made on the development part and not as a finding.
 
-\begin{table}[!t]
+\begin{table}[!htb]
 \caption{Ablation of the source sentence for E2 (418 development pairs, six categories pooled). Green and bold: the setting that we use.}
 \label{tab:srcabl}
 \centering
@@ -600,6 +601,7 @@ E2 without source & .411 & .586 & .483 & .957 & 73 \\
 \subsection{Summary of the ablation}
 Keywords are the part of the report that the method cannot do without. Similarity helps when it is the only signal but adds little once keywords are present. Entities do not help overall, and their one clear benefit is for sociocultural cases, the category with no keyword list. A shorter report with keywords and similarity (E4) does as well as the full one on these data. We keep the full report (E2) as the main method, because it was fixed before the test part was judged and E4 was not. Every setting that contains keyword evidence is also significantly better than the released judge in pooled F1 (Section~VI-B), so in these results the evidence, and not the change of model or prompt alone, is what separates our judge from the base paper.
 
+\FloatBarrier
 %====================================================================
 \bibliographystyle{IEEEtran}
 \bibliography{references}
