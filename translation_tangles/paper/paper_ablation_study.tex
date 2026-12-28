@@ -373,21 +373,22 @@ Table~\ref{tab:rq1pooled} gives the pooled and the any-bias results, and Table~\
 \caption{RQ1 on the test split: all six categories pooled (237 positive labels) and the any-bias view (225 biased pairs). \textbf{Grey: base paper (B1 released heuristic, B2 released judge). Green and bold: our evidence-guided judge (E2).} The last row of each block is E2 minus B2.}
 \label{tab:rq1pooled}
 \centering
-\small
-\begin{tabular}{@{}llrrrr@{}}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcccc@{}}
 \toprule
 View & System & P & R & F1 & Acc. \\
 \midrule
-\multirow{5}{*}{Pooled} & \cellcolor{gray!20}B1 heuristic (base) & \cellcolor{gray!20}.203 & \cellcolor{gray!20}.920 & \cellcolor{gray!20}.333 & \cellcolor{gray!20}.856 \\
- & \cellcolor{gray!20}B2 judge (base) & \cellcolor{gray!20}.259 & \cellcolor{gray!20}.730 & \cellcolor{gray!20}.383 & \cellcolor{gray!20}.908 \\
- & E1 no evidence (ours) & .369 & .468 & .413 & .948 \\
- & \cellcolor{green!15}\textbf{E2 evidence (ours)} & \cellcolor{green!15}\textbf{.411} & \cellcolor{green!15}\textbf{.536} & \cellcolor{green!15}\textbf{.465} & \cellcolor{green!15}\textbf{.952} \\
+\multirow{5}{*}{Pooled} & \cellcolor{gray!20}B1 heuristic & \cellcolor{gray!20}.203 & \cellcolor{gray!20}.920 & \cellcolor{gray!20}.333 & \cellcolor{gray!20}.856 \\
+ & \cellcolor{gray!20}B2 judge & \cellcolor{gray!20}.259 & \cellcolor{gray!20}.730 & \cellcolor{gray!20}.383 & \cellcolor{gray!20}.908 \\
+ & E1 no evidence & .369 & .468 & .413 & .948 \\
+ & \cellcolor{green!15}\textbf{E2 evidence} & \cellcolor{green!15}\textbf{.411} & \cellcolor{green!15}\textbf{.536} & \cellcolor{green!15}\textbf{.465} & \cellcolor{green!15}\textbf{.952} \\
  & \emph{E2 $-$ B2} & $+.152$ & $-.194$ & $+.082$ & $+.044$ \\
 \midrule
-\multirow{5}{*}{Any bias} & \cellcolor{gray!20}B1 heuristic (base) & \cellcolor{gray!20}.277 & \cellcolor{gray!20}1.000 & \cellcolor{gray!20}.434 & \cellcolor{gray!20}.420 \\
- & \cellcolor{gray!20}B2 judge (base) & \cellcolor{gray!20}.350 & \cellcolor{gray!20}.942 & \cellcolor{gray!20}.510 & \cellcolor{gray!20}.597 \\
- & E1 no evidence (ours) & .523 & .644 & .578 & .790 \\
- & \cellcolor{green!15}\textbf{E2 evidence (ours)} & \cellcolor{green!15}\textbf{.554} & \cellcolor{green!15}\textbf{.680} & \cellcolor{green!15}\textbf{.611} & \cellcolor{green!15}\textbf{.807} \\
+\multirow{5}{*}{Any bias} & \cellcolor{gray!20}B1 heuristic & \cellcolor{gray!20}.277 & \cellcolor{gray!20}1.000 & \cellcolor{gray!20}.434 & \cellcolor{gray!20}.420 \\
+ & \cellcolor{gray!20}B2 judge & \cellcolor{gray!20}.350 & \cellcolor{gray!20}.942 & \cellcolor{gray!20}.510 & \cellcolor{gray!20}.597 \\
+ & E1 no evidence & .523 & .644 & .578 & .790 \\
+ & \cellcolor{green!15}\textbf{E2 evidence} & \cellcolor{green!15}\textbf{.554} & \cellcolor{green!15}\textbf{.680} & \cellcolor{green!15}\textbf{.611} & \cellcolor{green!15}\textbf{.807} \\
  & \emph{E2 $-$ B2} & $+.204$ & $-.262$ & $+.101$ & $+.210$ \\
 \bottomrule
 \end{tabular}
