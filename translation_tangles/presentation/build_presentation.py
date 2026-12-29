@@ -230,18 +230,28 @@ yy = bullets(s, [
     "**Themes:** bias in MT is mostly studied for gender [2], [3]; our three signals were each used alone for other tasks [8], [13], [15], [16]; LLM judges are useful but vary across languages [20] and extra information can help or bias them [21].",
     "**Comparison of core studies** (objective, method, data, evaluation, limits) is in the table.",
     "**How it shaped our method:** evidence is given as plain text and the judge may reject it; the same judge with no evidence (E1) is the control, so a gain is tested and not assumed.",
-], y=125, size=12)
+], y=122, size=10.5)
+TS[0] = 0.98
 table(s, ["Study", "Method / Context", "Key Finding / Evaluation", "Limitation / Relevance"], [
-    ["Sayeedi et al., 2026 [9]", "15 open LLMs; keyword, entity and similarity rules, then a Gemini-2.5-Flash judge; 1,439 human-labelled X→English pairs.",
+    ["Sayeedi et al., 2026 [9] (base paper)", "15 open LLMs; keyword, entity and similarity rules, then a Gemini-2.5-Flash judge; 1,439 human-labelled X→English pairs.",
      "Any-bias precision 0.273 (rules) and 0.351 (judge).", "The judge sees no evidence. Source of our data and baselines."],
+    ["Sandoval et al., 2023 [8] (keyword)", "Round-trip translation of names; mixed-effects regression.",
+     "Names linked to minority groups are translated correctly less often.", "Aggregate study, not a per-sentence detector. Supports keyword evidence."],
+    ["Yan et al., 2024 [13] (entity)", "Named-entity recognition plus back-translation; reference-free.",
+     "Better F1 than supervised and contrastive baselines.", "Targets entity errors, not bias. Supports entity evidence."],
+    ["Wang, 2025 [15] (semantic)", "GloVe similarity between terms in Chinese textbooks.",
+     "Diagnostic accuracy up to 0.93; F1 0.85 to 0.94.", "One signal, one term type. Supports semantic evidence."],
+    ["Liu and Wen, 2025 [16] (semantic)", "Semantic similarity scoring for news translation; MSRP benchmark.",
+     "Higher similarity-computation accuracy on MSRP.", "Not bias-specific. Supports semantic evidence."],
     ["Fu and Liu, 2025 [20]", "5 models, 5 tasks, 25 languages (multilingual judging).",
      "Agreement (Fleiss' kappa) about 0.3; lower for low-resource languages.", "No evidence given to the judge. Motivates evidence-grounded judging."],
     ["Li et al., 2025 [21]", "ComplexEval Bench with auxiliary information.", "Extra information can help and can bias a judge.",
      "Not about translation bias. Reason to test evidence and not assume it."],
     ["Tian et al., 2026 [25]", "RATE: agents search the web for outside evidence; 7,530 human scores.",
      "Better correlation with human scores (gain of at least 3.2 points).", "Evidence from outside the pair. Ours comes from the pair only."],
-], [1.6, 3.0, 2.6, 2.6], y=yy + 10, size=10)
-textbox(s, 50, 640, 900, 40, "Together these studies show that bias in MT is real and that judges can use guidance, but none gives keyword, entity and similarity evidence of the pair to a judge for translation bias.", 11, italic=True, color=NAVY)
+], [1.7, 3.0, 2.5, 2.7], y=yy + 6, size=9.5)
+TS[0] = 1.2
+textbox(s, 50, 655, 900, 36, "Together these studies show that bias in MT is real and that judges can use guidance, but none gives keyword, entity and similarity evidence of the pair to a judge for translation bias.", 11, italic=True, color=NAVY)
 
 # =============================================================================================== 6 gap (template slide 7)
 s = base_slide("5. Updated Research Gap and Problem Statement", notes=(

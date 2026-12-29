@@ -36,7 +36,7 @@ NOTES = [
  "Three: LLM judges are useful but not always reliable. They vary across languages, and extra information can help or bias them. Fu and Liu found agreement of only about 0.3 and Li and colleagues showed extra information can bias a judge.",
  "So I do not assume that evidence helps. I test it with a control, E1, which is the same judge with no evidence.",
  "Even the closest work that gives a judge evidence, Tian et al., takes it from outside the pair and targets translation quality, not bias. Ours comes from the pair itself.",
- "In the table, the last column says what each study means for my thesis."]),
+ "In the table, the first row is the base paper. The next four are the studies behind my three signals: Sandoval for keyword, Yan for entity, and Wang and Liu and Wen for similarity. Each was used for one signal and one task, and none is about translation bias with a judge. The last three are about judges. The last column says what each study means for my thesis."]),
 ("5. Updated Research Gap and Problem Statement", [
  "In the base paper, the judge sees only the reference and the translation. The hints that raised the flag stay in the rule stage and never reach the judge.",
  "The released data shows the weakness. The rules have many false alarms, any-bias precision 0.273. The judge has better precision, 0.351, but it misses cases.",
