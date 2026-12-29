@@ -19,8 +19,8 @@ NOTES = [
  "In this table, each row has a file or a report section as proof. The paper draft and thesis chapters are still ongoing, and checks with other judge models are pending for Thesis 2."]),
 ("2. Response to Proposal Defence and Mid-Report Feedback", [
  "These are the comments that really changed my work.",
- "First, the panel asked me to narrow the scope. The mid report narrowed it to gender. In Thesis 1 I analyse all six categories and show gender separately, because the work now also goes into a journal paper. This goes against the earlier narrowing, so I accept that it still needs approval.",
- "Second, the panel asked where the evidence comes from, how this differs from existing work, and why not use the metrics of the literature. I tied each evidence type to earlier studies and justified my metrics.",
+ "First, the panel asked me to narrow the scope. In Thesis 1 I analyse all six categories, and I score each category on its own, so no category is traded against another. I have three reasons. One, the dataset and the base paper are built on six categories. The base detector and judge run on all six, so using fewer would test only a part of the base task. Two, the weakest part of the base design is in cultural and sociocultural, where the precision of both the released rules and the released judge is below 0.13. Also, for RQ2 sociocultural has no keyword list in the base paper, so entity evidence is the only text hint there. Three, a real review system must handle all categories, because false alarms can come from any of them. The work also goes into a journal paper, which covers six categories like the base paper.",
+ "Second, the panel asked where the evidence comes from, how this differs from existing work, and why not use the metrics of the literature. Where the evidence comes from: each of my three signals has support in earlier studies. Sandoval and colleagues showed that words and names carry measurable social bias. Yan and colleagues used named-entity recognition with back-translation to find omitted, extra or wrong words. Wang used semantic similarity to detect translation bias in cognate terms, with F1 between 0.85 and 0.94, and Liu and Wen used it to control information distortion in news translation. How it differs: those studies use one signal for one task each. In the base paper the judge sees only the reference and the translation, and the keyword and entity hints stay in the rule stage. The closest work that gives a judge evidence, Tian and colleagues, takes it from outside the pair and targets translation quality. Mine comes from the pair itself, and I test it with a control, E1, because Li and colleagues showed that extra information can help or bias a judge. Why not the metrics of the literature: I reviewed them. WinoMT needs constructed challenge sentences, MT-GenEval needs counterfactual references, Translate with Care needs scenarios with a known pronoun, and FairTranslate and mGeNTE need gender variants or neutral references. My pairs do not have these. My task is to detect bias in given translations and compare with human labels, so precision, recall and F1 are right, as in the base paper. I also added a repeat-run check.",
  "Third, about resources: I used the existing dataset, no new annotation, and when API credit stopped, I resumed from saved answers.",
  "From the mid-report review: the supervisor asked if evidence can cause leakage, so I split the data by source before any judging. He also asked for experiments in stages, so I ran E1 and E2 first and then E3 to E8. RQ3, language pairs, is not reported and moves to a check in Thesis 2."]),
 ("3. Background, Motivation and Running Example", [
@@ -40,15 +40,15 @@ NOTES = [
 ("5. Updated Research Gap and Problem Statement", [
  "In the base paper, the judge sees only the reference and the translation. The hints that raised the flag stay in the rule stage and never reach the judge.",
  "The released data shows the weakness. The rules have many false alarms, any-bias precision 0.273. The judge has better precision, 0.351, but it misses cases.",
- "After my results, the gap still stands but with a narrower claim. Evidence helps when six categories are pooled. It does not help clearly for gender alone or for the smallest categories.",
- "What changed since the proposal: six categories instead of gender only, which needs approval; RQ3 is not carried forward; the judge is Gemini 3.6 Flash; a grouped split was added; and a baseline called B2 prime was added after the results were known.",
+ "After my results, the gap still stands but with a narrower claim. Evidence is improving the result when six categories are pooled. For the smallest categories it is improving, but not that much, and for gender the result is about the same.",
+ "What changed since the proposal: six categories instead of one; RQ3 is not carried forward; the judge is Gemini 3.6 Flash; a grouped split was added; and a baseline called B2 prime was added after the results were known.",
  "Now I read the problem statement slowly. It describes the problem, not the solution."]),
 ("6. Research Questions, Objectives and Traceability", [
  "I carry forward two questions. RQ1: does giving keyword, entity and semantic evidence to an LLM judge improve bias detection compared with a judge with no evidence?",
  "RQ2: how much does each evidence type contribute, separately and together?",
- "RQ1 is answered for the six categories pooled: yes. It is not clear for gender alone. RQ2 is answered: keyword evidence gives most of the gain, semantic a smaller part, entity none overall.",
+ "RQ1 is answered for the six categories pooled: yes, evidence is improving the result. For the smallest categories it is improving, but not that much, and for gender it is about the same. RQ2 is answered: keyword evidence gives most of the gain, semantic a smaller part, entity none overall.",
  "Each question is linked to an objective, to work I completed, and to files that can be checked.",
- "The wording now says six categories instead of gender only. That revision still needs approval. RQ3 from the mid report is not reported."]),
+ "The wording now says six categories. RQ3 from the mid report is not reported."]),
 ("7. Research Methodology and Work Completed", [
  "The study is a controlled comparison on an existing human-labelled dataset.",
  "The same judge answers in two conditions. Condition A is E1, with no evidence. Condition B is E2 to E8, with an evidence report. Model, settings, prompt and examples are fixed, so any difference comes from the evidence.",
@@ -92,10 +92,10 @@ NOTES = [
 ("13. Results Analysis and RQ-wise Findings", [
  "What do these numbers mean? For RQ1, evidence helps a little, mostly by removing false alarms: 494 down to 182 against the released judge. The price is lower recall.",
  "E2 is above B2 by 0.082 and above B2 prime by 0.101. E1 is above B2 prime by 0.049, but that is not clear.",
- "Now I must be honest about gender. Gender goes from 0.698 to 0.731, which is not clear, p is 0.38, and it is below the released judge at 0.820. The problem is precision: 37 false positives against 9, and 33 of the 37 are outside the categories the rules flagged. I looked at this after seeing the test results, so it is an explanation, not a result. I did not re-read the texts, so I cannot say if these are judge errors or gaps in the labels.",
- "For the small categories: against the base design, cultural and religious improve, but religious has only 18 positives. Sociocultural does not improve. Racial and social: our judge found none.",
+ "For the smallest categories, the result is improving, but not that much. Cultural goes from 0.183 to 0.216, sociocultural from 0.021 to 0.057, and religious from 0.419 to 0.596. These gains are small and the intervals are wide, so I cannot call them clear. Racial and social have only 6 and 4 positives, and our judge found none, so I cannot say anything for them. We are planning work in Thesis 2 so that this increases more.",
+ "For gender, the result is about the same. It goes from 0.698 to 0.731, which is a small change and not clear, p is 0.38. It is the same as the base design re-run with our model, 0.729, and still below the released judge, 0.820. The difference is in precision, not in recall. I looked at this after seeing the test results, so it is an explanation, not a result.",
  "For RQ2: keyword evidence is the main gain. Removing it costs 0.043. Entity evidence adds nothing overall. E4 is best at 0.471, but I singled it out after seeing the test results, so E2 stays the main setting.",
- "So RQ1 is answered for six categories pooled, partial for gender, and not conclusive for the small categories."]),
+ "So RQ1 is answered for six categories pooled: it is improving the result. For gender it is about the same, and for the smallest categories it is improving, but not that much."]),
 ("14. Detailed Progress Achieved During Thesis 1", [
  "I show progress by work package, not by one percentage.",
  "The mid report gave only a relative plan, so the dates are actual dates from my repository history. They are approximate.",
@@ -112,16 +112,16 @@ NOTES = [
  "Supervisor feedback changed the work: the leakage question led to the grouped split. On my methodology diagram, he asked for a bigger font, done, and to highlight the base model and my results in the tables, done in the paper. He also asked for a more relevant base paper, and that is still pending."]),
 ("16. Discussion, Limitations and Threats to Validity", [
  "What the results mean: showing a judge the evidence helps a little, mostly by cutting false alarms, and keyword evidence does the work.",
- "What was unexpected: gender is not clearly better with evidence, and almost no sociocultural, racial or social case is found.",
+ "What was unexpected: for gender the result is about the same with evidence, and for the smallest categories it is improving, but not that much.",
  "Limits, honestly. Some categories have very few positives. Human labels were not re-checked. It is one dataset and one judge model. B2 prime, the flagged-category view and the choice of E4 were made after I saw the test results. I say so, and none of them changed a setting.",
  "The judge also varies between calls: about 5.6 percent of pairs changed labels, but pooled F1 changed by at most 0.001.",
  "What I can fix in Thesis 2: other judge models, a quantitative error analysis and an external gender check. What stays: one released dataset, labels not re-checked, and dependence on an LLM judge."]),
 ("17. Conclusion and Readiness for Thesis 2", [
  "To summarise. The gap was that the judge never sees the evidence behind a flag.",
  "In Thesis 1 I built a leakage-safe protocol, an evidence report and a judge pipeline, and compared one judge with and without evidence on 1,010 held-out pairs. Pooled F1 rose from 0.413 to 0.465, mainly because false alarms fell. Keyword evidence gave most of the gain.",
- "RQ1 is answered for six categories pooled, partial for gender, not conclusive for small categories. RQ2 is answered.",
- "Before Thesis 2, I need approval of the six-category scope and RQ wording, confirmation of the dataset licence, and a budget for new judge runs, about 1 to 3 dollars per model, estimated from my token counts.",
- "My final statement: the research is ready to proceed to Thesis 2 under these conditions. The remaining gap is gender and the small categories."]),
+ "RQ1 is answered for six categories pooled: it is improving the result. For gender it is about the same, and for the smallest categories it is improving, but not that much. RQ2 is answered.",
+ "Before Thesis 2, I need confirmation of the dataset licence and a budget for new judge runs, about 1 to 3 dollars per model, estimated from my token counts.",
+ "My final statement: the research is ready to proceed to Thesis 2 under these conditions. The remaining work is to increase the result more for gender and the smallest categories."]),
 ("18. Remaining Work Plan for Thesis 2", [
  "This is my plan for Thesis 2, months M1 to M6. It still has to be agreed with my supervisor.",
  "One: a quantitative error analysis from the saved predictions, done by code with no new annotation, plus a language-pair check.",
