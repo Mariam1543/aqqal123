@@ -87,7 +87,6 @@ def point(title, comment, response, status, results=None):
 
 h = d.add_paragraph(); r = h.add_run("Response to the Review Report"); r.bold = True; r.font.size = Pt(16)
 para("Paper: Evidence-Guided LLM-as-a-Judge for Translation-Bias Detection. Student: Mariam Zahid (25i-7610). Supervisor: Dr. Basharat Hussain.", after=8)
-para("Dear Sir, thank you for the review. Our point-wise response is below. The analyses are complete except T1. The paper text is being revised to include these changes.")
 
 d.add_heading("Technical points", 1)
 point("T1. Second judge model", "All experiments use a single judge.",
@@ -117,7 +116,7 @@ point("T8. Cost, tokens and latency", "Not reported.",
 d.add_heading("Structural and scientific points", 1)
 point("S1. Narrow scope", "Claims about multilingual detection are too broad.",
       "We narrow the title, abstract and introduction to the Translation Tangles benchmark (11 languages into English).",
-      "New title: “Evidence-Guided LLM-as-a-Judge for Translation-Bias Detection: A Controlled Study on the Translation Tangles Benchmark”. New abstract prepared.")
+      "New title: “Evidence-Guided LLM as a Judge for Translation Bias Detection”. New abstract prepared.")
 point("S2. Missing sections", "No Conclusion, Limitations or Data Availability.",
       "We add a Conclusion, a Limitations section and a Data and Code Availability statement.",
       "Conclusion and Limitations written. Availability statement to be added.")
