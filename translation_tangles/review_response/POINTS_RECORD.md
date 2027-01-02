@@ -10,7 +10,7 @@ The final PDF is made from this file when every point is finished. Nothing is se
 | T4 Holm, macro-F1 | **done** | to be changed | - |
 | T5 NER model, sociocultural list | **done** (separation, the second option of the reviewer) | to be changed | optional: stronger NER test |
 | T6 Label audit | **done** without an audit (no annotators); strata results and wording | to be changed | - |
-| T7 Table inconsistencies | differences confirmed | not started | one canonical run |
+| T7 Table inconsistencies | **done** | to be changed | - |
 | T8 Cost, tokens, latency | not started | not started | calculation from saved answers; latency sample |
 | S1 Scope | - | not started | - |
 | S2 Conclusion, threats, data availability | - | not started | dataset licence |
@@ -186,6 +186,45 @@ Evidence helps in the same direction in each stratum, but the last two have almo
 **Response (final).** We agree with this concern. The pairs come from three purposive strata, so our rates are not population rates. We now state this and report the results per stratum. The base paper describes two independent annotators and an adjudicator, but reports no agreement value. We had no annotators for a blind audit, so we could not measure the label noise. We therefore changed the wording instead: a false positive is now defined as a disagreement with the released label, not as a proven error of the judge. We state that the 33 gender flags of E2 outside the heuristic flags may be errors of the judge or gaps in the labels, and that our data cannot decide between the two. The comparison of E2 with E1 uses the same labels on both sides. A blind audit is named as a limitation and as the next step.
 
 **Paper changes:** strata table; "false positive" and "false alarm" defined as a disagreement with the released label; the 33 gender flags described as undecided; missing agreement value and missing audit in the limitations.
+
+---
+
+## T7. Numbers differ between the RQ1 and the RQ2 run; table errors
+
+**What was checked.**
+- The numbers are real: E1 and E2 were judged twice on all 1,010 test pairs (RQ1 run, RQ2 run). "At most 0.001" is correct for pooled F1 only.
+- Every value of Tables VII to XII in the .tex was compared with the saved result files: no wrong number found.
+- B1 row: P .203 and R .920 in every table, in the .tex and in the compiled PDF. No swap in our files.
+- Cosine scale: "from -1 to 1" in the .tex and in the compiled PDF. Not missing in our files.
+- We do not have the exact PDF the reviewer read (v3), so we can only speak for our files. The reviewer also writes "in extracted text".
+- A real weakness found here: Table XII puts "gain over E1" and "loss when removed from E2" in one column, so E4 shows -0.006 although its F1 is higher than that of E2.
+
+**Both runs** (script `tools/two_runs.py`, table `results/rq2_ablations/two_runs_e1_e2.csv`)
+
+| F1 | E1 run 1 / run 2 | E1 mean (SD) | E2 run 1 / run 2 | E2 mean (SD) | Mean gain E2 - E1 (95% CI) |
+|---|---|---|---|---|---|
+| Pooled | 0.413 / 0.414 | 0.413 (0.001) | 0.465 / 0.464 | 0.465 (0.001) | +0.051 (0.018 to 0.091) |
+| Gender | 0.698 / 0.682 | 0.690 (0.011) | 0.731 / 0.721 | 0.726 (0.007) | +0.036 (-0.004 to 0.099) |
+| Cultural | 0.183 / 0.206 | 0.195 (0.016) | 0.216 / 0.198 | 0.207 (0.012) | +0.012 (-0.031 to 0.047) |
+| Religious | 0.419 / 0.476 | 0.447 (0.041) | 0.596 / 0.609 | 0.602 (0.009) | +0.155 (-0.007 to 0.263) |
+| Sociocultural | 0.021 / 0.041 | 0.031 (0.014) | 0.057 / 0.107 | 0.082 (0.036) | +0.051 (0.012 to 0.097) |
+| Racial, social | 0 / 0 | 0 | 0 / 0 | 0 | 0 |
+| Macro, six | 0.220 / 0.234 | 0.227 (0.010) | 0.266 / 0.273 | 0.269 (0.004) | +0.042 (0.012 to 0.064) |
+
+The sociocultural jump is 3 against 6 correct cases out of 44. Between the runs 57 (E1) and 56 (E2) pairs change their label set; 64 and 63 of 6,060 decisions change (1.1% and 1.0%).
+
+**Decision: the RQ2 run is the canonical run**, because it is the only one that contains all eight experiments. The RQ1 run is shown next to it in one table.
+
+**Must be said openly**
+- The reviewer's concern of T1 is supported: call-to-call variation (about 1.0 to 1.1% of decisions) is close to the effect of adding or removing one evidence type (1.2 to 1.6%).
+- The canonical run has the smaller p-value (E2 against E1: 0.012, against 0.021 in the RQ1 run). Both are reported, so that the choice does not look like selection.
+- The cultural gain of the RQ1 run (+0.032) turns into -0.008 in the RQ2 run.
+
+**Numbers of T2 in the canonical run** (flagged-only regime; `results/flagged_regime/flagged_regime_rq2_run.csv`): B2 0.383, B2' 0.364, E1 0.428, E2 0.478. Steps: -0.019 (-0.063 to 0.023), +0.064 (0.005 to 0.114), +0.050 (0.016 to 0.091; p = 0.018). Gender: E2 0.746 against B2 0.820, -0.074 (-0.144 to -0.015), now clearly lower. **Numbers of T6 in the canonical run:** both flag: E1 0.438, E2 0.487; only the heuristic flags: 0.118, 0.222; neither flags: 18 and 16 false positives. Gender false positives of E2: 37, of which 33 outside the heuristic flags (the same as in the RQ1 run). **The responses of T2 and T6 must use the numbers of the canonical run in the final PDF.**
+
+**Response.** The reviewer is right that E1 and E2 came from two separate full runs and that this was not visible enough. The statement "at most 0.001" holds for pooled F1 only, and we corrected it. Per category the runs differ more, most for small categories: sociocultural F1 of E2 is 0.057 and 0.107, which is 3 and 6 correct cases out of 44. All tables now use one canonical run, the one that contains all eight experiments, and a new table shows both runs with mean and standard deviation. The mean gain of E2 over E1 is 0.051 in pooled F1 (95% CI 0.018 to 0.091); the exact McNemar p-values are 0.012 in the canonical run and 0.021 in the other. We compared every value of the result tables with the saved result files and found no wrong value. In our source and compiled PDF the B1 row reads P = .203 and R = .920 and the cosine scale reads "from -1 to 1"; the swap and the missing sign probably come from text extraction. We also removed a column in the ablation table that mixed two kinds of differences.
+
+**Paper changes:** canonical run in all tables and text, also in the abstract; new two-run table; correct the "at most 0.001" sentence; separate the two kinds of differences in the ablation table (together with S3).
 
 ---
 
