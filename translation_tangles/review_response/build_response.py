@@ -132,7 +132,7 @@ point("T3", "“Adds nothing” claims are underpowered, no equivalence test",
       ["Reword every such claim to: “no detectable overall effect; the interval does not exclude small positive or negative effects (about 0.03 to 0.04 F1)”.",
        "Report TOST only for one stated margin (for example ±0.03 F1) and say openly that the margin is our assumption.",
        "Keep the sociocultural result for entity evidence as an explicit exception."],
-      "With an upper bound of 0.038 for entity alone, a ±0.03 margin would not establish equivalence. So rewording is the honest option, and we will not pick a larger margin only to pass the test.")
+      "We ran TOST on the saved RQ2 predictions (equivalence at margin m holds if the 90% interval lies inside ±m). The smallest margins that pass are 0.034 for entity alone, 0.025 for entity inside the full report and 0.028 for semantic inside the full report. At ±0.03, entity alone does not pass (p = 0.077). Gender (0.094) and cultural (0.060) are far from equivalence. So we reword the claims and report these margins, and do not pick a margin after seeing the results in order to pass the test.")
 
 point("T4", "Multiple comparisons and class imbalance",
       "No Holm–Bonferroni correction; pooled F1 is dominated by gender (135 of 237); macro-F1 is never reported.",
