@@ -9,7 +9,7 @@ The final PDF is made from this file when every point is finished. Nothing is se
 | T3 No-effect claims | **done** | to be changed | - |
 | T4 Holm, macro-F1 | **done** | to be changed | - |
 | T5 NER model, sociocultural list | **done** (separation, the second option of the reviewer) | to be changed | optional: stronger NER test |
-| T6 Label audit | not started | not started | two people |
+| T6 Label audit | sheets and scoring script ready; **audit not done** | to be changed | two people label 92 pairs |
 | T7 Table inconsistencies | differences confirmed | not started | one canonical run |
 | T8 Cost, tokens, latency | not started | not started | calculation from saved answers; latency sample |
 | S1 Scope | - | not started | - |
@@ -159,6 +159,46 @@ Script `tools/separate_sociocultural.py`, table `results/rq2_ablations/rq2_socio
 **Response.** We agree that the coverage of the rules limits this conclusion. The base paper publishes no sociocultural keyword list, and we used its lists as published, so that our evidence stays the same as in the base framework. Following the second option of the reviewer, we now report the five categories with a list and the sociocultural category separately. In the five categories, keyword evidence alone raises F1 by 0.050 (95% CI 0.015 to 0.091) and entity evidence alone by 0.028 (0.001 to 0.057); the difference between the two is not clear (0.022, -0.008 to 0.056). Within the full report, only keyword evidence has a clear extra contribution in these categories (0.048, 0.018 to 0.085). For sociocultural cases, which have no list, entity evidence is the type that helps (0.062 within the full report, 0.009 to 0.125). We therefore no longer state that keyword evidence dominates in general or that entity evidence fails. We also state that entity evidence was tested only with the small spaCy model and that a stronger tagger and a sociocultural list remain to be tested.
 
 **Paper changes:** add the table; rewrite the keyword and entity paragraphs in VI-B and VII; abstract: "keyword evidence gives most of the gain in the categories with a keyword list"; name the small spaCy model and the missing list under limitations. The wording of T3 for entity evidence must agree with this.
+
+---
+
+## T6. Non-random dataset, no inter-annotator agreement, possible label noise
+
+**Status: open.** The audit has to be done by two people. The response below has blanks that are filled from the audit, and only from it.
+
+**Inter-annotator agreement of the base paper.** Checked in the published version (Findings of ACL 2026) and in the arXiv version: two independent annotators, blind to the system output, and a third as adjudicator. **No kappa or other agreement value is reported.**
+
+**Sampling strata, test part, RQ1 run (computed from the saved predictions).**
+
+| Stratum | Pairs | Human labels | F1 E1 | F1 E2 |
+|---|---|---|---|---|
+| Heuristic and base judge both flag | 606 | 224 | 0.437 | 0.487 |
+| Only the heuristic flags | 205 | 13 | 0.111 | 0.222 |
+| Neither flags | 199 | 0 | no positives; 17 false positives | no positives; 15 false positives |
+
+Evidence helps in the same direction in each stratum, but the last two have almost no positives.
+
+**Audit design** (notebook 12; key `review_response/audit/audit_key.csv`, not to be opened by the annotators; scoring `tools/score_audit.py`). Seed 42, 92 test pairs:
+
+| Group | Pairs |
+|---|---|
+| A. Gender flags of E2 outside the heuristic flags, label says no | 33 (all) |
+| B. Sociocultural labels missed by E2 | 20 of 41 |
+| C. Religious labels missed by E2 | 4 (all) |
+| D. Control: gender, label and E2 agree | 15 of 99 |
+| E. Control: no label and E2 finds nothing | 20 of 662 |
+
+The controls are there so that the annotators cannot guess that every pair is disputed. The definitions in the sheet follow the base paper and not our prompt, so that the audit does not favour our judge. The base paper gives no definition for sociocultural; the sheet uses its description of place entities.
+
+**Must be said openly**
+- The audit is done after the results were seen. Labels and scores are not changed.
+- If the student is one of the two annotators, this must be stated.
+- The annotators compare with the reference and may not read the source language.
+- The audit covers E2's disputed pairs, so it cannot give the noise rate of the whole dataset.
+
+**Response (draft, blanks open).** We agree. The pairs come from three purposive strata, so our rates are not population rates, and we now state this and report the results per stratum. The base paper describes two independent annotators and an adjudicator, but reports no agreement value. We carried out a blind audit of 92 test pairs by two annotators who saw neither the released labels nor any system output. Their agreement was [__] (Cohen's kappa [__]). Of the 33 gender flags of E2 outside the heuristic flags, both annotators judged [__] to be a gender change. Of the 20 missed sociocultural and 4 missed religious labels that were audited, both annotators found no such bias in [__] and [__]. The released labels and all scores are unchanged, and we describe false alarms as disagreements with the released labels.
+
+**Paper changes:** strata table; "false alarm" defined as a disagreement with the released label; audit subsection; statement on the missing agreement value.
 
 ---
 

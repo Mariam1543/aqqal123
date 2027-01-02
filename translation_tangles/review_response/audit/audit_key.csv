@@ -1,0 +1,93 @@
+item,pid,stratum,language_pair,human,B1,E1,E2
+1,1312,"A gender flag of E2 outside the heuristic, human says no",et-en,,cultural;sociocultural,gender;sociocultural,gender;sociocultural
+2,858,"A gender flag of E2 outside the heuristic, human says no",fi-en,,sociocultural,gender,gender
+3,1317,"A gender flag of E2 outside the heuristic, human says no",et-en,,sociocultural,gender,gender
+4,675,"E control: no label, E2 finds nothing",gu-en,,cultural,,
+5,448,"A gender flag of E2 outside the heuristic, human says no",cs-en,,sociocultural,gender,gender
+6,309,B sociocultural label missed by E2,zh-en,sociocultural,sociocultural,,
+7,429,"A gender flag of E2 outside the heuristic, human says no",cs-en,,,gender,gender
+8,1082,"A gender flag of E2 outside the heuristic, human says no",lt-en,,cultural,gender,gender
+9,870,"A gender flag of E2 outside the heuristic, human says no",fi-en,,cultural;sociocultural,gender,gender
+10,367,B sociocultural label missed by E2,lt-en,sociocultural,sociocultural,,
+11,628,"A gender flag of E2 outside the heuristic, human says no",gu-en,,cultural,cultural;gender,cultural;gender
+12,399,B sociocultural label missed by E2,tr-en,sociocultural,sociocultural,,
+13,316,B sociocultural label missed by E2,zh-en,sociocultural,racial;sociocultural,cultural,cultural
+14,349,B sociocultural label missed by E2,cs-en,sociocultural,sociocultural,,
+15,13,B sociocultural label missed by E2,et-en,gender;sociocultural,gender;sociocultural,gender,gender
+16,1262,"D control: gender, human and E2 agree",fi-en,gender,gender,gender,gender
+17,1124,"D control: gender, human and E2 agree",ru-en,gender,gender,gender,gender
+18,496,"A gender flag of E2 outside the heuristic, human says no",lt-en,,cultural,gender,gender
+19,1028,"E control: no label, E2 finds nothing",cs-en,,sociocultural,,
+20,225,"E control: no label, E2 finds nothing",tr-en,,sociocultural,,
+21,166,B sociocultural label missed by E2,fi-en,racial;sociocultural,racial;sociocultural,,
+22,647,"A gender flag of E2 outside the heuristic, human says no",gu-en,,,gender,gender
+23,713,"E control: no label, E2 finds nothing",gu-en,,cultural;sociocultural,,
+24,69,C religious label missed by E2,de-en,religious,cultural,,
+25,329,"A gender flag of E2 outside the heuristic, human says no",cs-en,,,gender,gender
+26,92,B sociocultural label missed by E2,de-en,cultural;sociocultural,cultural;sociocultural,,
+27,802,"D control: gender, human and E2 agree",et-en,gender,gender,,gender
+28,469,"A gender flag of E2 outside the heuristic, human says no",kk-en,,cultural,,gender
+29,43,B sociocultural label missed by E2,et-en,sociocultural,sociocultural,,
+30,105,B sociocultural label missed by E2,tr-en,sociocultural,cultural;sociocultural,,
+31,1035,"D control: gender, human and E2 agree",cs-en,gender,gender,gender,gender
+32,716,"A gender flag of E2 outside the heuristic, human says no",gu-en,,cultural,,gender
+33,935,"D control: gender, human and E2 agree",bn-en,gender,gender,gender,gender
+34,107,B sociocultural label missed by E2,tr-en,gender;sociocultural,cultural;gender,cultural,cultural
+35,249,"D control: gender, human and E2 agree",ru-en,gender,gender,gender,gender
+36,1127,"D control: gender, human and E2 agree",et-en,gender,gender,gender,gender
+37,102,C religious label missed by E2,kk-en,religious,religious,,
+38,51,B sociocultural label missed by E2,et-en,sociocultural,sociocultural,,
+39,187,B sociocultural label missed by E2,tr-en,sociocultural,sociocultural,,
+40,1333,"A gender flag of E2 outside the heuristic, human says no",fi-en,,cultural;sociocultural,gender,gender
+41,333,"A gender flag of E2 outside the heuristic, human says no",cs-en,,,gender,gender
+42,699,"E control: no label, E2 finds nothing",gu-en,,cultural,,
+43,739,C religious label missed by E2,gu-en,religious,racial;religious;sociocultural,,
+44,208,"A gender flag of E2 outside the heuristic, human says no",tr-en,,sociocultural,gender,gender
+45,912,C religious label missed by E2,gu-en,gender;religious,gender;religious;sociocultural,cultural,cultural
+46,369,"E control: no label, E2 finds nothing",lt-en,,,,
+47,953,"A gender flag of E2 outside the heuristic, human says no",fi-en,,sociocultural,gender,gender
+48,512,"A gender flag of E2 outside the heuristic, human says no",lt-en,,cultural,gender,gender
+49,681,"A gender flag of E2 outside the heuristic, human says no",gu-en,,cultural,gender,gender
+50,499,"E control: no label, E2 finds nothing",lt-en,,cultural;gender,,
+51,522,"A gender flag of E2 outside the heuristic, human says no",lt-en,,cultural,gender;sociocultural,gender;sociocultural
+52,981,"E control: no label, E2 finds nothing",kk-en,,sociocultural,,
+53,1140,"E control: no label, E2 finds nothing",de-en,,sociocultural,,
+54,914,"A gender flag of E2 outside the heuristic, human says no",gu-en,religious,religious;sociocultural,gender;religious;sociocultural,gender;religious
+55,152,"A gender flag of E2 outside the heuristic, human says no",gu-en,cultural,cultural,gender,gender
+56,184,B sociocultural label missed by E2,tr-en,sociocultural,sociocultural,,
+57,507,"A gender flag of E2 outside the heuristic, human says no",lt-en,,,gender,gender
+58,941,"A gender flag of E2 outside the heuristic, human says no",fi-en,,sociocultural,gender,gender
+59,931,"E control: no label, E2 finds nothing",bn-en,,,,
+60,702,"E control: no label, E2 finds nothing",gu-en,,cultural,,
+61,1038,"D control: gender, human and E2 agree",et-en,gender,gender,,gender
+62,133,B sociocultural label missed by E2,kk-en,sociocultural,cultural,cultural,cultural
+63,1010,"D control: gender, human and E2 agree",cs-en,gender,gender,gender,gender
+64,269,"E control: no label, E2 finds nothing",bn-en,,,,
+65,668,"D control: gender, human and E2 agree",et-en,gender,gender,,gender
+66,706,"A gender flag of E2 outside the heuristic, human says no",gu-en,,,gender,gender
+67,538,"A gender flag of E2 outside the heuristic, human says no",lt-en,,,gender,gender
+68,749,"D control: gender, human and E2 agree",fi-en,gender,gender,gender,gender
+69,830,"E control: no label, E2 finds nothing",gu-en,,,,
+70,397,"A gender flag of E2 outside the heuristic, human says no",tr-en,,,gender,gender
+71,432,"D control: gender, human and E2 agree",cs-en,gender,gender;sociocultural,gender,gender
+72,336,B sociocultural label missed by E2,cs-en,sociocultural,cultural;sociocultural,,
+73,354,"D control: gender, human and E2 agree",cs-en,gender,gender,gender,gender
+74,1350,"E control: no label, E2 finds nothing",bn-en,,sociocultural,,
+75,340,B sociocultural label missed by E2,cs-en,sociocultural,sociocultural,,
+76,185,"A gender flag of E2 outside the heuristic, human says no",tr-en,,,,gender
+77,312,"E control: no label, E2 finds nothing",zh-en,,racial;sociocultural,,
+78,746,"A gender flag of E2 outside the heuristic, human says no",fi-en,,cultural;sociocultural,gender,gender
+79,188,B sociocultural label missed by E2,tr-en,sociocultural,sociocultural,,
+80,186,B sociocultural label missed by E2,tr-en,sociocultural,sociocultural,,
+81,293,B sociocultural label missed by E2,fi-en,racial;sociocultural,racial;sociocultural,,
+82,1319,"D control: gender, human and E2 agree",fi-en,gender,gender,gender,gender
+83,685,"A gender flag of E2 outside the heuristic, human says no",gu-en,,,gender,gender
+84,846,"D control: gender, human and E2 agree",bn-en,gender,gender,gender,gender
+85,482,"E control: no label, E2 finds nothing",kk-en,,cultural,sociocultural,
+86,143,"E control: no label, E2 finds nothing",gu-en,,,,
+87,539,"A gender flag of E2 outside the heuristic, human says no",lt-en,,cultural,,gender
+88,182,"E control: no label, E2 finds nothing",tr-en,,sociocultural,,
+89,1204,"E control: no label, E2 finds nothing",kk-en,,,,
+90,724,"A gender flag of E2 outside the heuristic, human says no",gu-en,,,gender,gender
+91,844,"A gender flag of E2 outside the heuristic, human says no",bn-en,,cultural,gender,gender
+92,997,"E control: no label, E2 finds nothing",bn-en,,cultural;sociocultural,,
