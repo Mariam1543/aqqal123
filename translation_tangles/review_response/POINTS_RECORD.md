@@ -15,7 +15,7 @@ The final PDF is made from this file when every point is finished. Nothing is se
 | S1 Scope | **done** (claims narrowed, the second option of the reviewer) | to be changed | target venue (supervisor) |
 | S2 Conclusion, threats, data availability | - | not started | dataset licence |
 | S3 Thesis artefacts | - | not started | - |
-| S4 Simple baselines | rule gate **done**; logistic regression **not run yet** | to be changed | Kaggle: notebook 13 (no key, no GPU) |
+| S4 Simple baselines | **done** (notebook 13 run by the student) | to be changed; **affects the main message** | discuss with the supervisor |
 
 ---
 
@@ -267,7 +267,7 @@ The reviewer gives two options: (a) add a second benchmark, **or** (b) narrow th
 
 **New abstract** (numbers of the canonical run; one sentence on the second judge is added when T1 is finished)
 
-> Machine translation can produce fluent English that still changes who is described or how they are described. The Translation Tangles framework of Sayeedi et al. flags possible bias with keyword lists, named-entity differences and a similarity filter, and then asks an LLM judge to decide, but the judge never sees the evidence behind the flag. We test whether showing that evidence helps. The study is limited to one benchmark: the 1,439 human-annotated pairs released with the framework, from 11 languages into English, in six bias categories. We compare one judge, Gemini 3.6 Flash, without evidence (E1) and with a short text-only evidence report (E2), on 1,010 held-out pairs judged after all settings were frozen. Evidence raises pooled F1 from 0.414 to 0.464 (95% CI of the gain 0.017 to 0.091; Holm-adjusted p = 0.035) and macro-F1 over six categories from 0.234 to 0.273. In the five categories that have a keyword list, keyword evidence has the clearest contribution; entity evidence helps mainly for sociocultural cases. The released base judge has a lower pooled F1 (0.383), because it raises more false alarms, but a higher macro-F1 (0.475), and it stays better for gender. Our judge finds no racial or social case, and these categories have only 6 and 4 test positives. The results support giving a judge its evidence on this benchmark. They do not show that the method transfers to other datasets or language directions.
+> Machine translation can produce fluent English that still changes who is described or how they are described. The Translation Tangles framework of Sayeedi et al. flags possible bias with keyword lists, named-entity differences and a similarity filter, and then asks an LLM judge to decide, but the judge never sees the evidence behind the flag. We test whether showing that evidence helps. The study is limited to one benchmark: the 1,439 human-annotated pairs released with the framework, from 11 languages into English, in six bias categories. We compare one judge, Gemini 3.6 Flash, without evidence (E1) and with a short text-only evidence report (E2), on 1,010 held-out pairs judged after all settings were frozen. Evidence raises pooled F1 from 0.414 to 0.464 (95% CI of the gain 0.017 to 0.091; Holm-adjusted p = 0.035) and macro-F1 over six categories from 0.234 to 0.273. In the five categories that have a keyword list, keyword evidence has the clearest contribution; entity evidence helps mainly for sociocultural cases. Simple baselines on the same signals are stronger in pooled F1: a keyword rule reaches 0.652 and a logistic regression 0.638, but both find no cultural or sociocultural case. The released base judge has a lower pooled F1 (0.383), because it raises more false alarms, but a higher macro-F1 (0.475), and it stays better for gender. Our judge finds no racial or social case, and these categories have only 6 and 4 test positives. The results show that evidence improves an LLM judge on this benchmark, not that such a judge is the best detector. They do not show that the method transfers to other datasets or language directions.
 
 **Scope paragraph for the introduction**
 
@@ -285,30 +285,42 @@ The reviewer gives two options: (a) add a second benchmark, **or** (b) narrow th
 
 ## S4. Simple baselines and positioning
 
-**Status: open until notebook 13 is run** (logistic regression on exactly the same KW, NER and SEM features; needs the dataset texts).
+**Done.** Notebook 13, run by the student on Kaggle, on exactly the same KW, NER and SEM features as in the evidence report (`results/simple_baselines/`; same split as RQ1, checked). Judge answers: canonical run. Logistic regression (LR) trained on the development part only; threshold 0.10 from grouped cross-validation on the development part (pooled F1 there 0.686).
 
-**Done from saved predictions** (script `tools/gated_baselines.py`, tables `gated_baselines*.csv` in `results/rq2_ablations/`). Gate: a category of the judge is kept only if the released heuristic (keyword or entity rule) flagged the same category for that pair. No training. Canonical run:
-
-| System | P | R | FP | Micro-F1 | Macro-F1, six | Macro-F1, four |
+| System | P | R | FP | Micro-F1 (95% CI) | Macro-F1, six | Macro-F1, four |
 |---|---|---|---|---|---|---|
-| B2 released judge | 0.259 | 0.730 | 494 | 0.383 | **0.475** | 0.469 |
-| E1 no evidence | 0.366 | 0.477 | 196 | 0.414 | 0.234 | 0.351 |
-| E2 evidence in the prompt | 0.410 | 0.536 | 183 | 0.464 | 0.273 | 0.409 |
-| **E1 gated by the rules** | 0.577 | 0.473 | 82 | **0.520** | 0.285 | 0.428 |
-| **E2 gated by the rules** | 0.633 | 0.523 | 72 | **0.573** | 0.321 | **0.482** |
-| B2' gated by the rules | 0.496 | 0.578 | 139 | 0.534 | 0.392 | 0.463 |
+| B1 released heuristic | 0.203 | 0.920 | 855 | 0.333 (0.280 to 0.382) | 0.446 | 0.496 |
+| B2 released judge | 0.259 | 0.730 | 494 | 0.383 (0.319 to 0.440) | **0.475** | 0.469 |
+| **Keyword rule alone** | 0.668 | 0.637 | 75 | **0.652 (0.572 to 0.721)** | 0.413 | 0.411 |
+| Keyword or entity rule | 0.186 | 0.696 | 723 | 0.293 (0.237 to 0.349) | 0.189 | 0.251 |
+| **LR on KW, NER, SEM** | 0.661 | 0.616 | 75 | **0.638 (0.555 to 0.712)** | 0.384 | 0.367 |
+| E1 no evidence | 0.366 | 0.477 | 196 | 0.414 (0.323 to 0.497) | 0.234 | 0.351 |
+| E1 gated by keyword | 0.865 | 0.405 | 15 | 0.552 (0.433 to 0.649) | 0.231 | 0.347 |
+| E1 gated by keyword or entity | 0.658 | 0.422 | 52 | 0.514 (0.405 to 0.608) | 0.246 | 0.369 |
+| E2 evidence in the prompt | 0.410 | 0.536 | 183 | 0.464 (0.374 to 0.541) | 0.273 | 0.409 |
+| E2 gated by keyword or entity | 0.661 | 0.485 | 59 | 0.560 (0.460 to 0.647) | 0.286 | 0.429 |
 
-| Comparison (micro-F1) | Canonical run | RQ1 run |
-|---|---|---|
-| Gated E1 - E2 | **+0.055 (0.002 to 0.101)** | +0.051 (-0.005 to 0.104) |
-| Gated E2 - gated E1 | **+0.053 (0.017 to 0.099)** | +0.066 (0.024 to 0.113) |
+| Difference | Micro-F1 (95% CI) | Macro-F1, six | Macro-F1, four |
+|---|---|---|---|
+| E2 - LR | **-0.173 (-0.234 to -0.113)** | -0.111 (-0.219 to 0.016) | +0.042 (-0.031 to 0.119) |
+| E2 - E1 gated by keyword | -0.087 (-0.141 to -0.024) | +0.041 (-0.013 to 0.076) | +0.062 (-0.019 to 0.114) |
+| E2 - E1 gated by keyword or entity | -0.050 (-0.099 to 0.006) | +0.026 (-0.027 to 0.063) | +0.039 (-0.041 to 0.095) |
+| E2 gated - E1 gated (keyword or entity) | +0.045 (0.005 to 0.097) | +0.040 (0.007 to 0.064) | +0.059 (0.010 to 0.096) |
+
+| F1 per category | Gender | Cultural | Religious | Racial | Sociocultural | Social |
+|---|---|---|---|---|---|---|
+| Keyword rule | 0.801 | 0.000 | 0.842 | 0.435 | 0.000 | 0.400 |
+| LR | 0.801 | 0.000 | 0.667 | 0.435 | 0.000 | 0.400 |
+| E2 | 0.721 | 0.198 | 0.609 | 0.000 | 0.107 | 0.000 |
+
+An earlier version of the gate with the released flags (`tools/gated_baselines.py`) gives the same picture (gated E1 0.520, gated E2 0.573).
 
 **Must be said openly**
-- **The simple baseline is better than our main method.** Using the rules as a filter after the judge gives a higher pooled F1 than showing them to the judge. In the canonical run the interval is just above zero, in the other run it includes zero.
-- Evidence in the prompt still adds something on top of the filter: gated E2 is clearly better than gated E1 in both runs, in micro- and macro-F1. The two uses complement each other.
-- The gate is favoured by the way the dataset was built: every biased test pair was already flagged by the heuristic, so the filter can hardly lose a true case. On other data it may lose more.
-- All of this was computed after the test results were known. Gated E2 must not be presented as the new main method; it is a post hoc result to be confirmed on new data.
-- The gate cannot help racial and social cases, where the judge finds nothing.
+- **On this benchmark a keyword rule without any LLM has a much higher pooled F1 than our judge** (0.652 against 0.464), and so has a logistic regression (0.638). This must be in the abstract. The difference between E2 and the keyword rule has no interval yet; for LR it is clear.
+- The keyword rule is better in four categories (gender, religious, racial, social). E2 is better only in cultural and sociocultural cases, where the rule finds nothing, and there its F1 is low (0.198 and 0.107).
+- RQ1 and RQ2 are not touched: they ask whether evidence changes the same judge, and it does. What falls is any suggestion that the evidence-guided judge is the best detector.
+- The keyword lists also helped to select the dataset (the strata were drawn from the flags of the heuristic), so rules built on these lists may look better here than on other data. This is a possible reason and not a proof.
+- The gates are post hoc. LR and its threshold were fixed on the development part before its test score was seen.
 
 **Text for Section II (shorter and closer to the method)**
 
@@ -316,7 +328,9 @@ The reviewer gives two options: (a) add a second benchmark, **or** (b) narrow th
 
 Remove from Section II: the code-generation survey [43] and the subsection on general multilingual benchmarks [37] to [42]; shorten the subsection on characteristics of machine-translated text. Check that the thesis report still has at least 30 references (the limit is for the report, not the paper). Correct the title of [21]: "Curse of Knowledge: When Complex Evaluation Context Benefits yet Biases LLM Judges".
 
-**Response (draft, blanks open).** We agree, and the result changed what we claim. We removed the code-generation survey and the general multilingual benchmarks from Section II and added a comparison with detector aggregation, two-stage judging, checklist judging and the effect of auxiliary information. We also added two baselines that use the same keyword, entity and similarity signals outside the prompt. A logistic regression trained on the development part reaches a pooled F1 of [__] and a macro-F1 of [__]. A rule gate, which keeps a label of the evidence-free judge only if the rules flag the same category, reaches a pooled F1 of 0.520. This is higher than the 0.464 of our judge with evidence in the prompt (difference 0.055, 95% CI 0.002 to 0.101). Evidence in the prompt is therefore not the best single way to use these signals on this benchmark. It does add to the gate: with both, pooled F1 is 0.573, which is 0.053 above the gate alone (95% CI 0.017 to 0.099). These comparisons are post hoc, and the gate is favoured by the sampling, because every biased test pair had been flagged by the heuristic. We report them as such and narrowed the claim to the effect of evidence on the judge itself.
+**Response.** We agree, and the result changed what we claim. We removed the code-generation survey and the general multilingual benchmarks from Section II and added a comparison with detector aggregation, two-stage judging, checklist judging and the effect of auxiliary information. We also added baselines that use the same keyword, entity and similarity signals outside the prompt. They are stronger than our judge in pooled F1. A logistic regression trained on the development part reaches 0.638, and the keyword rule alone reaches 0.652, against 0.464 for the judge with evidence (difference to the logistic regression -0.173, 95% CI -0.234 to -0.113). The advantage comes from gender, religious, racial and social cases, where the keyword lists match the labels well. The rule and the regression find no cultural or sociocultural case; there the judge with evidence is better, although its F1 stays low (0.198 and 0.107). In macro-F1 over the four categories with at least 18 positives there is no clear difference to the regression. When the rules are used as a filter after the judge, evidence in the prompt still helps (0.560 against 0.514, difference 0.045, 95% CI 0.005 to 0.097). We therefore no longer present the evidence-guided judge as the best detector on this benchmark. Our claim is limited to the controlled question of the paper: showing the evidence improves the same LLM judge. We also note that the keyword lists were part of the detector from which the benchmark was sampled, which may favour the rules.
+
+**Paper changes:** baselines table in Section VI; abstract, introduction, contributions and conclusion state this result; Section II as above.
 
 ---
 
