@@ -101,11 +101,11 @@ P("The reviewer asks for E1, E2, E4 and E6 on at least one more judge family, wi
 H("2.1 Which open-weight judge", 2)
 P("We looked for a judge that suits our method: it must follow a long prompt with definitions and examples, return valid JSON, read the short English reference and translation, cope with source sentences in 11 languages, and be cheap enough to run for all experiments and repeats. A web search did not give a reliable ranking of open-weight judges for this task, so the choice below is a reasoned recommendation and not a proven best. Current availability and prices must be checked before the run.", after=3)
 table(["Option", "Why it suits our method", "How to run", "Risk"], [
-    ["Primary: Qwen3-32B (open weights)", "Strong multilingual coverage for the source sentences; good instruction following and JSON output; has a switchable reasoning mode, close to our “thinking: medium” setting", "Kaggle GPU in 4-bit (about 20 GB, fits 2 × T4), or a hosted API", "Slower locally; a 32B model may score lower than Gemini in absolute terms"],
+    ["Primary: Qwen3-32B (open weights)", "Strong multilingual coverage for the source sentences; good instruction following and JSON output; can run with or without its reasoning mode", "Kaggle GPU in 4-bit (about 20 GB, fits 2 × T4), or a hosted API", "Slower locally; a 32B model may score lower than Gemini in absolute terms"],
     ["Backup: Llama-3.3-70B-Instruct", "Very strong English instruction following; a different model family, which is what the reviewer asks for", "Hosted API (the base paper's models were served on Groq)", "Too big for free Kaggle GPUs; needs a paid or free-tier API"],
     ["Optional third: gpt-oss-120b (open weights)", "Has low, medium and high reasoning levels, a close match to our thinking setting", "Hosted API", "Availability and price to verify"],
 ], [3.6, 6.0, 3.6, 3.4])
-P("Our recommendation is Qwen3-32B as the main second judge, because it can run without paying, and one hosted larger model (Llama-3.3-70B-Instruct) as a backup if the first one cannot keep the JSON format or is too slow. We cannot promise that any of them will give good results. The test is stated in advance (below).", after=3)
+P("Decision: Qwen3-32B (4-bit weights) is the second judge, because it can run on free Kaggle GPUs. Llama-3.3-70B-Instruct stays the backup if Qwen3-32B cannot keep the JSON format or is too slow. It runs in non-thinking mode to fit the free GPU hours, while Gemini used medium thinking, so scores are compared inside each model and not across the two models. We cannot promise that any of them will give good results. The test is stated in advance (below).", after=3)
 H("2.2 Protocol (fixed before any run)", 2)
 B("Same frozen prompt, definitions, 8 examples, evidence report and 1,010 test pairs. Only the model changes. The prompt configuration id is recorded.", "What stays the same:")
 B("E1, E2, E4 and E6, plus B2′ (base-paper prompt) on the same model, so that E2 is compared with B2′ inside each model and not across models.", "Experiments:")
@@ -211,7 +211,7 @@ for i, x in enumerate([
     "T5 NER follow-up and T6 audit, which need more time and people.",
     "Rebuild the paper, check every table in the compiled PDF, and send the new version with a short change log."], 1):
     B(x, f"Step {i}:")
-P("Open questions for the supervisor: (1) Which target venue, since the length and the required sections depend on it. (2) Whether the second judge may be Qwen3-32B with Llama-3.3-70B as a backup. (3) Who can be the second annotator for the audit in T6.", bold_lead="")
+P("Open questions for the supervisor: (1) Which target venue, since the length and the required sections depend on it. (2) Whether Qwen3-32B is acceptable as the second judge. (3) Who can be the second annotator for the audit in T6.", bold_lead="")
 
 out = os.path.join(HERE, "Response_to_Supervisor_Review_MariamZahid.docx")
 d.save(out)
