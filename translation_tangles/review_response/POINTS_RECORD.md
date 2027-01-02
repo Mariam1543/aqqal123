@@ -7,7 +7,7 @@ The final PDF is made from this file when every point is finished. Nothing is se
 | T1 Second judge | not run | not started | Kaggle: notebook 11, pilot first, then full |
 | T2 Comparison with B2 | **done** | to be changed | - |
 | T3 No-effect claims | **done** | to be changed | - |
-| T4 Holm, macro-F1 | quick check only | not started | final calculation |
+| T4 Holm, macro-F1 | **done** | to be changed | - |
 | T5 NER model, sociocultural list | not started | not started | decision on the NER test |
 | T6 Label audit | not started | not started | two people |
 | T7 Table inconsistencies | differences confirmed | not started | one canonical run |
@@ -79,4 +79,50 @@ F1 per category, E2 against B2: gender 0.762 / 0.820, cultural 0.218 / 0.173, re
 | "adds little once keywords are present" (VII) | "its extra contribution is not clear once keywords are present (+0.009, CI -0.013 to 0.032)" |
 | "Entities do not help overall" (VII) | "Entities showed no clear overall benefit, but they help for sociocultural cases (+0.062, CI 0.009 to 0.125)" |
 
-The responses say "we removed" and "we reworded". They become true only when the paper text is changed, so the paper must be updated before the PDF is sent.
+---
+
+## T4. Multiple comparisons and class imbalance
+
+**What was done.** Holm-Bonferroni over the family named by the reviewer: E2 to E8 against E1 and against B2, 14 tests, pooled F1, RQ2 run. Two p-values are corrected: the exact McNemar test (correct decisions) and a grouped-bootstrap test of the F1 difference. Macro-F1 over six categories and over the four with at least 18 positives, with grouped-bootstrap intervals, for both runs.
+Script `tools/holm_and_macro_f1.py`; tables `rq2_holm.csv`, `macro_f1.csv`, `macro_f1_differences.csv` in `results/rq2_ablations/`.
+
+| Against E1 | Change in F1 | 95% CI (unadjusted) | McNemar p, raw | Holm (14) | F1 bootstrap p, raw | Holm (14) |
+|---|---|---|---|---|---|---|
+| E2 full report | +0.050 | 0.017 to 0.091 | 0.012 | **0.035** | 0.002 | **0.026** |
+| E3 entity + semantic | +0.007 | -0.018 to 0.032 | 0.235 | 0.471 | 0.568 | 0.852 |
+| E4 keyword + semantic | +0.057 | 0.027 to 0.090 | <0.001 | **<0.001** | 0.0005 | **0.007** |
+| E5 keyword + entity | +0.042 | 0.009 to 0.079 | 0.008 | **0.032** | 0.018 | 0.162 |
+| E6 keyword | +0.045 | 0.013 to 0.082 | 0.005 | **0.023** | 0.006 | 0.072 |
+| E7 entity | +0.012 | -0.012 to 0.038 | 0.757 | 0.757 | 0.383 | 0.852 |
+| E8 semantic | +0.028 | 0.003 to 0.054 | 0.002 | **0.012** | 0.021 | 0.162 |
+
+Against B2: McNemar stays below 0.001 for all seven after Holm, but it is driven by false alarms. For F1 itself no comparison with B2 survives Holm over 14 tests (E2: raw 0.015, adjusted 0.150; E4: 0.077).
+
+| System | Micro-F1 | Macro-F1, six | Macro-F1, four |
+|---|---|---|---|
+| B1 released heuristic | 0.333 | 0.446 | 0.496 |
+| B2 released judge | 0.383 | **0.475** | 0.469 |
+| B2' base prompt, our model | 0.364 | 0.295 | 0.342 |
+| E1 (RQ1 / RQ2 run) | 0.413 / 0.414 | 0.220 / 0.234 | 0.330 / 0.351 |
+| E2 (RQ1 / RQ2 run) | **0.465** / 0.464 | 0.266 / 0.273 | 0.400 / 0.409 |
+
+| E2 against | Micro (RQ1 run) | Macro, six | Macro, four |
+|---|---|---|---|
+| E1 | +0.053 (0.013 to 0.097) | +0.046 (0.010 to 0.073) | +0.069 (0.015 to 0.109) |
+| B2 | +0.082 (0.017 to 0.142) | **-0.208 (-0.318 to -0.045)** | **-0.069 (-0.151 to -0.011)** |
+| B2' | +0.101 (0.055 to 0.141) | -0.028 (-0.071 to 0.060) | +0.058 (0.021 to 0.094) |
+
+**Must be said openly**
+- The evidence effect (E2 against E1) survives Holm and also holds for macro-F1, in both runs.
+- E2 does **not** beat the released judge when all categories count equally. B2 and the heuristic B1 are clearly better in macro-F1. "E2 is better than B2" is true only for micro-F1.
+- Single evidence types (E5, E6, E8) keep a significant McNemar result after Holm but not a significant F1 difference, so "every setting with keyword evidence is significantly better than E1" must be softened.
+- Macro-F1 over six categories depends on 6 racial and 4 social positives.
+- E4 was singled out after the results were seen.
+
+**Response.** We agree with both parts. We applied the Holm-Bonferroni correction to the 14 comparisons of E2 to E8 against E1 and against B2, and we report raw and adjusted p-values next to the unadjusted intervals. The gain of the full evidence report over the evidence-free judge remains significant after correction (McNemar 0.035; bootstrap test of the F1 difference 0.026). For keyword evidence alone, semantic evidence alone and keyword plus entity evidence, the McNemar result remains significant but the F1 difference does not, and we softened these claims. We also report macro-F1. With evidence, macro-F1 rises from 0.220 to 0.266 over six categories (difference 0.046, 95% CI 0.010 to 0.073) and from 0.330 to 0.400 over the four categories with at least 18 positives (0.069, 0.015 to 0.109). However, the released judge has a higher macro-F1 than ours (0.475 over six and 0.469 over four categories), and our judge finds no racial or social case. We therefore no longer claim that our judge is better than the released judge overall; its advantage is limited to pooled F1 and comes from fewer false alarms.
+
+**Paper changes:** add the Holm table and the macro-F1 rows; abstract, introduction and VI-A must state the macro-F1 result against B2; soften "every experiment that contains keyword evidence is significantly better than E1"; name F1 = 0.000 for racial and social.
+
+---
+
+**Before sending:** The responses say "we removed" and "we reworded", "we softened". They become true only when the paper text is changed, so the paper must be updated before the PDF is sent.
