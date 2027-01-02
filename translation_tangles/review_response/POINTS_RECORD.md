@@ -15,7 +15,7 @@ The final PDF is made from this file when every point is finished. Nothing is se
 | S1 Scope | **done** (claims narrowed, the second option of the reviewer) | to be changed | target venue (supervisor) |
 | S2 Conclusion, threats, data availability | - | not started | dataset licence |
 | S3 Thesis artefacts | - | not started | - |
-| S4 Simple baselines | not started | not started | calculation from saved predictions |
+| S4 Simple baselines | rule gate **done**; logistic regression **not run yet** | to be changed | Kaggle: notebook 13 (no key, no GPU) |
 
 ---
 
@@ -280,6 +280,43 @@ The reviewer gives two options: (a) add a second benchmark, **or** (b) narrow th
 **Response.** We agree that our data cannot support a general claim about multilingual bias detection, and we narrowed the paper. The title now names the benchmark and no longer says "multilingual". The abstract and the introduction state that the study covers one benchmark of 1,439 pairs, translation into English only, and a sample that is not random. Religious, racial and social cases (18, 6 and 4 test positives) are described but not used for conclusions. We did not add mGeNTE or FairTranslate: they cover gender only, translate out of English, and contain reference variants and not machine translations labelled for bias, so adapting them to detection would be a separate study. An external check for gender is named as future work.
 
 **Paper changes:** title, abstract, last paragraphs of the introduction, contributions; no general statement about "multilingual" or "translation in many languages" as a result.
+
+---
+
+## S4. Simple baselines and positioning
+
+**Status: open until notebook 13 is run** (logistic regression on exactly the same KW, NER and SEM features; needs the dataset texts).
+
+**Done from saved predictions** (script `tools/gated_baselines.py`, tables `gated_baselines*.csv` in `results/rq2_ablations/`). Gate: a category of the judge is kept only if the released heuristic (keyword or entity rule) flagged the same category for that pair. No training. Canonical run:
+
+| System | P | R | FP | Micro-F1 | Macro-F1, six | Macro-F1, four |
+|---|---|---|---|---|---|---|
+| B2 released judge | 0.259 | 0.730 | 494 | 0.383 | **0.475** | 0.469 |
+| E1 no evidence | 0.366 | 0.477 | 196 | 0.414 | 0.234 | 0.351 |
+| E2 evidence in the prompt | 0.410 | 0.536 | 183 | 0.464 | 0.273 | 0.409 |
+| **E1 gated by the rules** | 0.577 | 0.473 | 82 | **0.520** | 0.285 | 0.428 |
+| **E2 gated by the rules** | 0.633 | 0.523 | 72 | **0.573** | 0.321 | **0.482** |
+| B2' gated by the rules | 0.496 | 0.578 | 139 | 0.534 | 0.392 | 0.463 |
+
+| Comparison (micro-F1) | Canonical run | RQ1 run |
+|---|---|---|
+| Gated E1 - E2 | **+0.055 (0.002 to 0.101)** | +0.051 (-0.005 to 0.104) |
+| Gated E2 - gated E1 | **+0.053 (0.017 to 0.099)** | +0.066 (0.024 to 0.113) |
+
+**Must be said openly**
+- **The simple baseline is better than our main method.** Using the rules as a filter after the judge gives a higher pooled F1 than showing them to the judge. In the canonical run the interval is just above zero, in the other run it includes zero.
+- Evidence in the prompt still adds something on top of the filter: gated E2 is clearly better than gated E1 in both runs, in micro- and macro-F1. The two uses complement each other.
+- The gate is favoured by the way the dataset was built: every biased test pair was already flagged by the heuristic, so the filter can hardly lose a true case. On other data it may lose more.
+- All of this was computed after the test results were known. Gated E2 must not be presented as the new main method; it is a post hoc result to be confirmed on new data.
+- The gate cannot help racial and social cases, where the judge finds nothing.
+
+**Text for Section II (shorter and closer to the method)**
+
+> *Combining signals and judges.* Evidence can be combined with a judge in three ways. The first is outside the judge: Himmi et al. aggregate several detectors of hallucinated translations and improve on the single detectors, without an LLM that reads the signals. The second is to split the judge's task: Wang and Wu let one model write structured error diagnoses and a second model make the repairs, and Ghiasvand Mohammadkhani and Beigy guide a multilingual judge with a checklist. The third is to add information to the judge's input. Li et al. show that this is not safe by default: all the judges they test are biased by auxiliary information, and more so in complex tasks. Our method belongs to the third group. Because rule hits could also be combined with the judge outside the prompt, we compare it with two such baselines, a logistic regression on the same features and a rule gate on the evidence-free judge.
+
+Remove from Section II: the code-generation survey [43] and the subsection on general multilingual benchmarks [37] to [42]; shorten the subsection on characteristics of machine-translated text. Check that the thesis report still has at least 30 references (the limit is for the report, not the paper). Correct the title of [21]: "Curse of Knowledge: When Complex Evaluation Context Benefits yet Biases LLM Judges".
+
+**Response (draft, blanks open).** We agree, and the result changed what we claim. We removed the code-generation survey and the general multilingual benchmarks from Section II and added a comparison with detector aggregation, two-stage judging, checklist judging and the effect of auxiliary information. We also added two baselines that use the same keyword, entity and similarity signals outside the prompt. A logistic regression trained on the development part reaches a pooled F1 of [__] and a macro-F1 of [__]. A rule gate, which keeps a label of the evidence-free judge only if the rules flag the same category, reaches a pooled F1 of 0.520. This is higher than the 0.464 of our judge with evidence in the prompt (difference 0.055, 95% CI 0.002 to 0.101). Evidence in the prompt is therefore not the best single way to use these signals on this benchmark. It does add to the gate: with both, pooled F1 is 0.573, which is 0.053 above the gate alone (95% CI 0.017 to 0.099). These comparisons are post hoc, and the gate is favoured by the sampling, because every biased test pair had been flagged by the heuristic. We report them as such and narrowed the claim to the effect of evidence on the judge itself.
 
 ---
 
