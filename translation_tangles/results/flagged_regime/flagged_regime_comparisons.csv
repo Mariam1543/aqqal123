@@ -1,0 +1,71 @@
+view,regime,A,B,dF1 (A-B),dF1_CI95,"A right, B wrong","A wrong, B right",McNemar p
+pooled (6 categories),as run,E2 full evidence,E1 no evidence,0.053,"(0.012, 0.098)",62,38,0.021
+pooled (6 categories),as run,E2 full evidence,B2 released judge,0.082,"(0.02, 0.137)",443,177,0.0
+pooled (6 categories),as run,E2 full evidence,"B2' base design, our model",0.101,"(0.055, 0.139)",311,110,0.0
+pooled (6 categories),as run,E1 no evidence,"B2' base design, our model",0.049,"(-0.006, 0.095)",306,129,0.0
+pooled (6 categories),as run,"B2' base design, our model",B2 released judge,-0.019,"(-0.057, 0.023)",382,317,0.0154
+pooled (6 categories),flagged-only,E2 full evidence,E1 no evidence,0.052,"(0.011, 0.098)",57,35,0.028
+pooled (6 categories),flagged-only,E2 full evidence,B2 released judge,0.096,"(0.033, 0.154)",443,162,0.0
+pooled (6 categories),flagged-only,E2 full evidence,"B2' base design, our model",0.114,"(0.068, 0.154)",311,95,0.0
+pooled (6 categories),flagged-only,E1 no evidence,"B2' base design, our model",0.062,"(0.006, 0.11)",306,112,0.0
+pooled (6 categories),flagged-only,"B2' base design, our model",B2 released judge,-0.019,"(-0.057, 0.023)",382,317,0.0154
+gender,as run,E2 full evidence,E1 no evidence,0.033,"(-0.017, 0.1)",13,8,0.3833
+gender,as run,E2 full evidence,B2 released judge,-0.089,"(-0.166, -0.026)",18,47,0.0004
+gender,as run,E2 full evidence,"B2' base design, our model",0.001,"(-0.049, 0.054)",30,25,0.5901
+gender,as run,E1 no evidence,"B2' base design, our model",-0.031,"(-0.105, 0.03)",29,29,1.0
+gender,as run,"B2' base design, our model",B2 released judge,-0.091,"(-0.166, -0.025)",15,49,0.0
+gender,flagged-only,E2 full evidence,E1 no evidence,0.036,"(-0.015, 0.104)",13,7,0.2632
+gender,flagged-only,E2 full evidence,B2 released judge,-0.058,"(-0.134, 0.006)",18,36,0.0198
+gender,flagged-only,E2 full evidence,"B2' base design, our model",0.032,"(-0.012, 0.082)",30,14,0.0226
+gender,flagged-only,E1 no evidence,"B2' base design, our model",-0.003,"(-0.079, 0.056)",29,19,0.1934
+gender,flagged-only,"B2' base design, our model",B2 released judge,-0.091,"(-0.166, -0.025)",15,49,0.0
+cultural,as run,E2 full evidence,E1 no evidence,0.032,"(-0.017, 0.081)",19,1,0.0
+cultural,as run,E2 full evidence,B2 released judge,0.042,"(-0.051, 0.133)",221,34,0.0
+cultural,as run,E2 full evidence,"B2' base design, our model",0.126,"(0.032, 0.215)",76,34,0.0001
+cultural,as run,E1 no evidence,"B2' base design, our model",0.094,"(0.011, 0.173)",69,45,0.0308
+cultural,as run,"B2' base design, our model",B2 released judge,-0.084,"(-0.149, -0.018)",198,53,0.0
+cultural,flagged-only,E2 full evidence,E1 no evidence,0.031,"(-0.018, 0.08)",18,1,0.0001
+cultural,flagged-only,E2 full evidence,B2 released judge,0.044,"(-0.05, 0.136)",221,33,0.0
+cultural,flagged-only,E2 full evidence,"B2' base design, our model",0.128,"(0.034, 0.216)",76,33,0.0
+cultural,flagged-only,E1 no evidence,"B2' base design, our model",0.097,"(0.014, 0.177)",69,43,0.0178
+cultural,flagged-only,"B2' base design, our model",B2 released judge,-0.084,"(-0.149, -0.018)",198,53,0.0
+religious,as run,E2 full evidence,E1 no evidence,0.177,"(-0.007, 0.313)",8,2,0.1094
+religious,as run,E2 full evidence,B2 released judge,-0.09,"(-0.389, 0.113)",4,12,0.0768
+religious,as run,E2 full evidence,"B2' base design, our model",0.175,"(0.08, 0.282)",14,0,0.0001
+religious,as run,E1 no evidence,"B2' base design, our model",-0.002,"(-0.163, 0.207)",13,5,0.0963
+religious,as run,"B2' base design, our model",B2 released judge,-0.265,"(-0.549, -0.063)",3,25,0.0
+religious,flagged-only,E2 full evidence,E1 no evidence,0.177,"(-0.007, 0.313)",8,2,0.1094
+religious,flagged-only,E2 full evidence,B2 released judge,-0.09,"(-0.389, 0.113)",4,12,0.0768
+religious,flagged-only,E2 full evidence,"B2' base design, our model",0.175,"(0.08, 0.282)",14,0,0.0001
+religious,flagged-only,E1 no evidence,"B2' base design, our model",-0.002,"(-0.163, 0.207)",13,5,0.0963
+religious,flagged-only,"B2' base design, our model",B2 released judge,-0.265,"(-0.549, -0.063)",3,25,0.0
+sociocultural,as run,E2 full evidence,E1 no evidence,0.036,"(-0.004, 0.097)",18,25,0.3604
+sociocultural,as run,E2 full evidence,B2 released judge,-0.141,"(-0.226, -0.052)",196,69,0.0
+sociocultural,as run,E2 full evidence,"B2' base design, our model",-0.072,"(-0.149, 0.018)",144,41,0.0
+sociocultural,as run,E1 no evidence,"B2' base design, our model",-0.108,"(-0.172, -0.042)",149,39,0.0
+sociocultural,as run,"B2' base design, our model",B2 released judge,-0.069,"(-0.133, -0.009)",165,141,0.1885
+sociocultural,flagged-only,E2 full evidence,E1 no evidence,0.036,"(-0.005, 0.099)",16,24,0.2682
+sociocultural,flagged-only,E2 full evidence,B2 released judge,-0.14,"(-0.225, -0.049)",196,67,0.0
+sociocultural,flagged-only,E2 full evidence,"B2' base design, our model",-0.071,"(-0.149, 0.021)",144,39,0.0
+sociocultural,flagged-only,E1 no evidence,"B2' base design, our model",-0.107,"(-0.172, -0.041)",149,36,0.0
+sociocultural,flagged-only,"B2' base design, our model",B2 released judge,-0.069,"(-0.133, -0.009)",165,141,0.1885
+racial,as run,E2 full evidence,E1 no evidence,0.0,"(0.0, 0.0)",0,0,1.0
+racial,as run,E2 full evidence,B2 released judge,-0.571,"(-0.8, 0.0)",4,6,0.7539
+racial,as run,E2 full evidence,"B2' base design, our model",-0.4,"(-0.556, 0.0)",6,5,1.0
+racial,as run,E1 no evidence,"B2' base design, our model",-0.4,"(-0.556, 0.0)",6,5,1.0
+racial,as run,"B2' base design, our model",B2 released judge,-0.171,"(-0.8, 0.0)",1,4,0.375
+racial,flagged-only,E2 full evidence,E1 no evidence,0.0,"(0.0, 0.0)",0,0,1.0
+racial,flagged-only,E2 full evidence,B2 released judge,-0.571,"(-0.8, 0.0)",4,6,0.7539
+racial,flagged-only,E2 full evidence,"B2' base design, our model",-0.4,"(-0.556, 0.0)",6,5,1.0
+racial,flagged-only,E1 no evidence,"B2' base design, our model",-0.4,"(-0.556, 0.0)",6,5,1.0
+racial,flagged-only,"B2' base design, our model",B2 released judge,-0.171,"(-0.8, 0.0)",1,4,0.375
+social,as run,E2 full evidence,E1 no evidence,0.0,"(0.0, 0.0)",4,2,0.6875
+social,as run,E2 full evidence,B2 released judge,-0.4,"(-1.0, 0.0)",0,9,0.0039
+social,as run,E2 full evidence,"B2' base design, our model",0.0,"(0.0, 0.0)",41,5,0.0
+social,as run,E1 no evidence,"B2' base design, our model",0.0,"(0.0, 0.0)",40,6,0.0
+social,as run,"B2' base design, our model",B2 released judge,-0.4,"(-1.0, 0.0)",0,45,0.0
+social,flagged-only,E2 full evidence,E1 no evidence,0.0,"(0.0, 0.0)",2,1,1.0
+social,flagged-only,E2 full evidence,B2 released judge,-0.4,"(-1.0, 0.0)",0,8,0.0078
+social,flagged-only,E2 full evidence,"B2' base design, our model",0.0,"(0.0, 0.0)",41,4,0.0
+social,flagged-only,E1 no evidence,"B2' base design, our model",0.0,"(0.0, 0.0)",40,4,0.0
+social,flagged-only,"B2' base design, our model",B2 released judge,-0.4,"(-1.0, 0.0)",0,45,0.0
