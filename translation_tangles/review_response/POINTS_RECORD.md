@@ -11,7 +11,7 @@ The final PDF is made from this file when every point is finished. Nothing is se
 | T5 NER model, sociocultural list | **done** (separation, the second option of the reviewer) | to be changed | optional: stronger NER test |
 | T6 Label audit | **done** without an audit (no annotators); strata results and wording | to be changed | - |
 | T7 Table inconsistencies | **done** | to be changed | - |
-| T8 Cost, tokens, latency | not started | not started | calculation from saved answers; latency sample |
+| T8 Cost, tokens, latency | **done** (latency is an estimate) | to be changed | - |
 | S1 Scope | - | not started | - |
 | S2 Conclusion, threats, data availability | - | not started | dataset licence |
 | S3 Thesis artefacts | - | not started | - |
@@ -225,6 +225,35 @@ The sociocultural jump is 3 against 6 correct cases out of 44. Between the runs 
 **Response.** The reviewer is right that E1 and E2 came from two separate full runs and that this was not visible enough. The statement "at most 0.001" holds for pooled F1 only, and we corrected it. Per category the runs differ more, most for small categories: sociocultural F1 of E2 is 0.057 and 0.107, which is 3 and 6 correct cases out of 44. All tables now use one canonical run, the one that contains all eight experiments, and a new table shows both runs with mean and standard deviation. The mean gain of E2 over E1 is 0.051 in pooled F1 (95% CI 0.018 to 0.091); the exact McNemar p-values are 0.012 in the canonical run and 0.021 in the other. We compared every value of the result tables with the saved result files and found no wrong value. In our source and compiled PDF the B1 row reads P = .203 and R = .920 and the cosine scale reads "from -1 to 1"; the swap and the missing sign probably come from text extraction. We also removed a column in the ablation table that mixed two kinds of differences.
 
 **Paper changes:** canonical run in all tables and text, also in the abstract; new two-run table; correct the "at most 0.001" sentence; separate the two kinds of differences in the ablation table (together with S3).
+
+---
+
+## T8. Cost, tokens and latency
+
+**What was done.** Computed from the saved answer files (script `tools/cost_table.py`, table `results/cost_tokens_latency.csv`). Canonical run, 1,010 test pairs; B2' on the 811 flagged pairs. Gemini 3.6 Flash, medium thinking.
+
+| System | Input tokens per call | Output tokens per call (incl. thinking) | USD per 1,000 calls | Latency per call (estimate) |
+|---|---|---|---|---|
+| E1 no evidence | 1,609 | 536 | 3.22 | 4.7 s |
+| E2 full report | 1,821 | 559 | 3.46 | 4.9 s |
+| E4 keyword + semantic | 1,793 | 561 | 3.45 | 5.0 s |
+| E6 keyword only | 1,722 | 552 | 3.36 | 5.0 s |
+| B2' base prompt, our model | 218 | 705 | 2.81 (2.26 per 1,000 pairs, because 199 of 1,010 pairs are not judged) | 4.5 s |
+| B2 released judge | not available | not available | not available | not available |
+
+E2 against E1: +212 input tokens (13%), +23 output tokens (4%), +0.24 USD per 1,000 pairs (7%).
+
+**Must be said openly**
+- Prices are the ones set in the notebooks (0.75 USD per million input tokens, 3.75 USD per million output tokens), without cache discount. They must be checked on the provider's page on the day of submission. The invoice was not used.
+- Thinking tokens were saved only together with the answer tokens. The visible answer is about 200 characters, so most of the output is thinking.
+- Latency was **not** recorded per call. It is estimated from the finish times of the saved answers with eight parallel calls, and it depends on the API load.
+- B2 was run by the authors of the base paper. We do not know its tokens or cost; B2' is the nearest measured substitute.
+- spaCy takes about 14 milliseconds per pair on one CPU process (measured on eight real pairs from the prompt, not on the whole dataset).
+- Spend limit in the notebooks: 12 USD for RQ1 and 25 USD for RQ2 (default values; the student should confirm that they were not changed on Kaggle). Total spend estimated from all saved answers: 39.8 USD. The Thesis 1 report says "about 35 USD" for RQ1 and RQ2 together; the saved files give about 37 USD.
+
+**Response.** We agree and added a cost table. The full evidence report adds 212 input tokens and 23 output tokens per pair, which raises the estimated cost from 3.22 to 3.46 USD per 1,000 pairs (7%) at the list prices used in our notebooks. E4 and E6 cost 3.45 and 3.36 USD. The output counts include the thinking tokens, which were not saved separately. We had not recorded the latency of single calls; from the finish times of the saved answers with eight parallel calls we estimate about 5 seconds per call, with no clear difference between the settings. The evidence is computed on a CPU and takes about 14 milliseconds per pair for the entity step. B2 was run by the authors of the base paper, who report no token counts, so we give the figures of B2' instead (2.81 USD per 1,000 judged pairs). We also state the spending limits that decided the thinking level (12 USD for the RQ1 notebook and 25 USD for the RQ2 notebook) and the total estimated spend (39.8 USD).
+
+**Paper changes:** add the table to V-G; state the limits in V-D; name latency as an estimate.
 
 ---
 
