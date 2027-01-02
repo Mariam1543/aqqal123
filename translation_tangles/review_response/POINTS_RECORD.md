@@ -12,7 +12,7 @@ The final PDF is made from this file when every point is finished. Nothing is se
 | T6 Label audit | **done** without an audit (no annotators); strata results and wording | to be changed | - |
 | T7 Table inconsistencies | **done** | to be changed | - |
 | T8 Cost, tokens, latency | **done** (latency is an estimate) | to be changed | - |
-| S1 Scope | - | not started | - |
+| S1 Scope | **done** (claims narrowed, the second option of the reviewer) | to be changed | target venue (supervisor) |
 | S2 Conclusion, threats, data availability | - | not started | dataset licence |
 | S3 Thesis artefacts | - | not started | - |
 | S4 Simple baselines | not started | not started | calculation from saved predictions |
@@ -254,6 +254,32 @@ E2 against E1: +212 input tokens (13%), +23 output tokens (4%), +0.24 USD per 1,
 **Response.** We agree and added a cost table. The full evidence report adds 212 input tokens and 23 output tokens per pair, which raises the estimated cost from 3.22 to 3.46 USD per 1,000 pairs (7%) at the list prices used in our notebooks. E4 and E6 cost 3.45 and 3.36 USD. The output counts include the thinking tokens, which were not saved separately. We had not recorded the latency of single calls; from the finish times of the saved answers with eight parallel calls we estimate about 5 seconds per call, with no clear difference between the settings. The evidence is computed on a CPU and takes about 14 milliseconds per pair for the entity step. B2 was run by the authors of the base paper, who report no token counts, so we give the figures of B2' instead (2.81 USD per 1,000 judged pairs). We also state the spending limits that decided the thinking level (12 USD for the RQ1 notebook and 25 USD for the RQ2 notebook) and the total estimated spend (39.8 USD).
 
 **Paper changes:** add the table to V-G; state the limits in V-D; name latency as an estimate.
+
+---
+
+## S1. Narrow scope
+
+The reviewer gives two options: (a) add a second benchmark, **or** (b) narrow the title, abstract and framing. **Option (b) was chosen.**
+
+**Why not a second benchmark now.** mGeNTE and FairTranslate cover gender only. They hold sentences with gendered, neutral or inclusive reference variants, not machine translations that humans labelled as biased or not. To use them, biased and unbiased pairs would have to be built from the variants, which is a different task. They also translate out of English, while our data and our keyword and entity steps work on English output. We know of no other dataset with the same six categories and human labels; this is not proof that none exists.
+
+**New title:** Evidence-Guided LLM-as-a-Judge for Translation-Bias Detection: A Controlled Study on the Translation Tangles Benchmark
+
+**New abstract** (numbers of the canonical run; one sentence on the second judge is added when T1 is finished)
+
+> Machine translation can produce fluent English that still changes who is described or how they are described. The Translation Tangles framework of Sayeedi et al. flags possible bias with keyword lists, named-entity differences and a similarity filter, and then asks an LLM judge to decide, but the judge never sees the evidence behind the flag. We test whether showing that evidence helps. The study is limited to one benchmark: the 1,439 human-annotated pairs released with the framework, from 11 languages into English, in six bias categories. We compare one judge, Gemini 3.6 Flash, without evidence (E1) and with a short text-only evidence report (E2), on 1,010 held-out pairs judged after all settings were frozen. Evidence raises pooled F1 from 0.414 to 0.464 (95% CI of the gain 0.017 to 0.091; Holm-adjusted p = 0.035) and macro-F1 over six categories from 0.234 to 0.273. In the five categories that have a keyword list, keyword evidence has the clearest contribution; entity evidence helps mainly for sociocultural cases. The released base judge has a lower pooled F1 (0.383), because it raises more false alarms, but a higher macro-F1 (0.475), and it stays better for gender. Our judge finds no racial or social case, and these categories have only 6 and 4 test positives. The results support giving a judge its evidence on this benchmark. They do not show that the method transfers to other datasets or language directions.
+
+**Scope paragraph for the introduction**
+
+> The scope of this study is narrow on purpose. All results come from one benchmark of 1,439 pairs, one translation direction (into English) and a sample that was drawn from the outputs of the base detectors and not at random. Several combinations of language and category hold one or two positive labels or none, so we do not report results per language. Racial, social and religious cases have 6, 4 and 18 test positives and are descriptive only. We therefore speak of this benchmark and not of multilingual bias detection in general.
+
+**Must be said openly**
+- This does not widen the evidence. It only makes the claims fit the evidence.
+- The target journal is not chosen yet; this is for the student and the supervisor.
+
+**Response.** We agree that our data cannot support a general claim about multilingual bias detection, and we narrowed the paper. The title now names the benchmark and no longer says "multilingual". The abstract and the introduction state that the study covers one benchmark of 1,439 pairs, translation into English only, and a sample that is not random. Religious, racial and social cases (18, 6 and 4 test positives) are described but not used for conclusions. We did not add mGeNTE or FairTranslate: they cover gender only, translate out of English, and contain reference variants and not machine translations labelled for bias, so adapting them to detection would be a separate study. An external check for gender is named as future work.
+
+**Paper changes:** title, abstract, last paragraphs of the introduction, contributions; no general statement about "multilingual" or "translation in many languages" as a result.
 
 ---
 
