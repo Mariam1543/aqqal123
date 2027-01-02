@@ -8,7 +8,7 @@ The final PDF is made from this file when every point is finished. Nothing is se
 | T2 Comparison with B2 | **done** | to be changed | - |
 | T3 No-effect claims | **done** | to be changed | - |
 | T4 Holm, macro-F1 | **done** | to be changed | - |
-| T5 NER model, sociocultural list | not started | not started | decision on the NER test |
+| T5 NER model, sociocultural list | **done** (separation, the second option of the reviewer) | to be changed | optional: stronger NER test |
 | T6 Label audit | not started | not started | two people |
 | T7 Table inconsistencies | differences confirmed | not started | one canonical run |
 | T8 Cost, tokens, latency | not started | not started | calculation from saved answers; latency sample |
@@ -122,6 +122,36 @@ Against B2: McNemar stays below 0.001 for all seven after Holm, but it is driven
 **Response.** We agree with both parts. We applied the Holm-Bonferroni correction to the 14 comparisons of E2 to E8 against E1 and against B2, and we report raw and adjusted p-values next to the unadjusted intervals. The gain of the full evidence report over the evidence-free judge remains significant after correction (McNemar 0.035; bootstrap test of the F1 difference 0.026). For keyword evidence alone, semantic evidence alone and keyword plus entity evidence, the McNemar result remains significant but the F1 difference does not, and we softened these claims. We also report macro-F1. With evidence, macro-F1 rises from 0.220 to 0.266 over six categories (difference 0.046, 95% CI 0.010 to 0.073) and from 0.330 to 0.400 over the four categories with at least 18 positives (0.069, 0.015 to 0.109). However, the released judge has a higher macro-F1 than ours (0.475 over six and 0.469 over four categories), and our judge finds no racial or social case. We therefore no longer claim that our judge is better than the released judge overall; its advantage is limited to pooled F1 and comes from fewer false alarms.
 
 **Paper changes:** add the Holm table and the macro-F1 rows; abstract, introduction and VI-A must state the macro-F1 result against B2; soften "every experiment that contains keyword evidence is significantly better than E1"; name F1 = 0.000 for racial and social.
+
+---
+
+## T5. No sociocultural keyword list, small NER model
+
+The reviewer gives two options: (a) test a stronger NER model and a sociocultural list, **or** (b) separate the missing list from the general finding. **Option (b) was done.** Option (a) was not run.
+Script `tools/separate_sociocultural.py`, table `results/rq2_ablations/rq2_sociocultural_separated.csv` (RQ2 run, grouped bootstrap, seed 42, unadjusted intervals).
+
+| Change in F1 (95% CI) | All six | Five categories with a keyword list | Sociocultural only (no list) |
+|---|---|---|---|
+| Keyword alone (E6 - E1) | +0.045 (0.013 to 0.082) | +0.050 (0.015 to 0.091) | -0.019 (-0.067 to 0.005) |
+| Entity alone (E7 - E1) | +0.012 (-0.012 to 0.038) | +0.028 (0.001 to 0.057) | +0.027 (-0.008 to 0.073) |
+| Keyword in the full report (E2 - E3) | +0.043 (0.017 to 0.075) | +0.048 (0.018 to 0.085) | +0.032 (-0.005 to 0.084) |
+| Entity in the full report (E2 - E4) | -0.006 (-0.027 to 0.015) | +0.001 (-0.021 to 0.022) | **+0.062 (0.009 to 0.125)** |
+| Keyword minus entity (E6 - E7) | +0.033 (0.005 to 0.063) | +0.022 (-0.008 to 0.056) | -0.046 (-0.106 to 0.002) |
+| Full report (E2 - E1) | +0.050 (0.017 to 0.091) | +0.061 (0.024 to 0.107) | +0.066 (0.015 to 0.128) |
+
+**Must be said openly**
+- The reviewer is partly right. In the five categories with a list, entity evidence alone also helps a little, and the direct difference between keyword and entity is not clear. "Keyword dominates, entity fails" is too strong.
+- What stays: inside the full report only keyword evidence has a clear extra contribution in these five categories; entity evidence has one for sociocultural only.
+- Sociocultural stays weak: E2 finds 6 of 44 cases in this run (E1 finds 2); B2 finds 28.
+- The split into five and one category was made after the results were seen.
+- No stronger NER model and no sociocultural list was tested, so nothing can be said about what they would change. The list was not left out by us: the base paper has none.
+- Development has only 21 sociocultural positives, too few to write a reliable list from it.
+
+**Optional test (not run).** Entity evidence from `en_core_web_trf`, then E2 and E7 again: 2,020 calls, about 7 USD with Gemini 3.6 Flash (from the token counts and the prices in the notebooks), or without cost on Qwen3-32B if T1 works.
+
+**Response.** We agree that the coverage of the rules limits this conclusion. The base paper publishes no sociocultural keyword list, and we used its lists as published, so that our evidence stays the same as in the base framework. Following the second option of the reviewer, we now report the five categories with a list and the sociocultural category separately. In the five categories, keyword evidence alone raises F1 by 0.050 (95% CI 0.015 to 0.091) and entity evidence alone by 0.028 (0.001 to 0.057); the difference between the two is not clear (0.022, -0.008 to 0.056). Within the full report, only keyword evidence has a clear extra contribution in these categories (0.048, 0.018 to 0.085). For sociocultural cases, which have no list, entity evidence is the type that helps (0.062 within the full report, 0.009 to 0.125). We therefore no longer state that keyword evidence dominates in general or that entity evidence fails. We also state that entity evidence was tested only with the small spaCy model and that a stronger tagger and a sociocultural list remain to be tested.
+
+**Paper changes:** add the table; rewrite the keyword and entity paragraphs in VI-B and VII; abstract: "keyword evidence gives most of the gain in the categories with a keyword list"; name the small spaCy model and the missing list under limitations. The wording of T3 for entity evidence must agree with this.
 
 ---
 
