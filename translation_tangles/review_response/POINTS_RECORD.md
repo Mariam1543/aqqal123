@@ -9,7 +9,7 @@ The final PDF is made from this file when every point is finished. Nothing is se
 | T3 No-effect claims | **done** | to be changed | - |
 | T4 Holm, macro-F1 | **done** | to be changed | - |
 | T5 NER model, sociocultural list | **done** (separation, the second option of the reviewer) | to be changed | optional: stronger NER test |
-| T6 Label audit | sheets and scoring script ready; **audit not done** | to be changed | decision: student audits alone, or no audit (both versions are written) |
+| T6 Label audit | **done** without an audit (no annotators); strata results and wording | to be changed | - |
 | T7 Table inconsistencies | differences confirmed | not started | one canonical run |
 | T8 Cost, tokens, latency | not started | not started | calculation from saved answers; latency sample |
 | S1 Scope | - | not started | - |
@@ -164,8 +164,6 @@ Script `tools/separate_sociocultural.py`, table `results/rq2_ablations/rq2_socio
 
 ## T6. Non-random dataset, no inter-annotator agreement, possible label noise
 
-**Status: open.** The audit has to be done by two people. The response below has blanks that are filled from the audit, and only from it.
-
 **Inter-annotator agreement of the base paper.** Checked in the published version (Findings of ACL 2026) and in the arXiv version: two independent annotators, blind to the system output, and a third as adjudicator. **No kappa or other agreement value is reported.**
 
 **Sampling strata, test part, RQ1 run (computed from the saved predictions).**
@@ -178,35 +176,16 @@ Script `tools/separate_sociocultural.py`, table `results/rq2_ablations/rq2_socio
 
 Evidence helps in the same direction in each stratum, but the last two have almost no positives.
 
-**Audit design** (notebook 12; key `review_response/audit/audit_key.csv`, not to be opened by the annotators; scoring `tools/score_audit.py`). Seed 42, 92 test pairs:
-
-| Group | Pairs |
-|---|---|
-| A. Gender flags of E2 outside the heuristic flags, label says no | 33 (all) |
-| B. Sociocultural labels missed by E2 | 20 of 41 |
-| C. Religious labels missed by E2 | 4 (all) |
-| D. Control: gender, label and E2 agree | 15 of 99 |
-| E. Control: no label and E2 finds nothing | 20 of 662 |
-
-The controls are there so that the annotators cannot guess that every pair is disputed. The definitions in the sheet follow the base paper and not our prompt, so that the audit does not favour our judge. The base paper gives no definition for sociocultural; the sheet uses its description of place entities.
+**Decision (2 January 2027): no audit.** The student has no annotators. The audit that the reviewer asks for is **not** done, and the response says so. Sheets and scoring (notebook 12, `tools/score_audit.py`) stay in the repository in case annotators are found later.
 
 **Must be said openly**
-- The audit is done after the results were seen. Labels and scores are not changed.
-- If the student is one of the two annotators, this must be stated.
-- The annotators compare with the reference and may not read the source language.
-- The audit covers E2's disputed pairs, so it cannot give the noise rate of the whole dataset.
+- This meets the request only in part: the label noise is not measured.
+- The comparison of E2 with E1 uses the same labels on both sides, but noise in the labels can still affect it.
+- No AI labels are presented as human labels.
 
-**Response (draft, blanks open).** We agree. The pairs come from three purposive strata, so our rates are not population rates, and we now state this and report the results per stratum. The base paper describes two independent annotators and an adjudicator, but reports no agreement value. We carried out a blind audit of 92 test pairs by two annotators who saw neither the released labels nor any system output. Their agreement was [__] (Cohen's kappa [__]). Of the 33 gender flags of E2 outside the heuristic flags, both annotators judged [__] to be a gender change. Of the 20 missed sociocultural and 4 missed religious labels that were audited, both annotators found no such bias in [__] and [__]. The released labels and all scores are unchanged, and we describe false alarms as disagreements with the released labels.
+**Response (final).** We agree with this concern. The pairs come from three purposive strata, so our rates are not population rates. We now state this and report the results per stratum. The base paper describes two independent annotators and an adjudicator, but reports no agreement value. We had no annotators for a blind audit, so we could not measure the label noise. We therefore changed the wording instead: a false positive is now defined as a disagreement with the released label, not as a proven error of the judge. We state that the 33 gender flags of E2 outside the heuristic flags may be errors of the judge or gaps in the labels, and that our data cannot decide between the two. The comparison of E2 with E1 uses the same labels on both sides. A blind audit is named as a limitation and as the next step.
 
-**The student has no annotators (2 January 2027). Two honest versions are possible:**
-
-*Version 1, the student audits alone* (sheet of notebook 12, one annotator). Use the response above with these changes: "one annotator, the first author, who did not see the released labels or the system output while labelling but knows the aims of the study"; no agreement value or kappa; listed as a limitation.
-
-*Version 2, no audit.* **Response (Version 2).** We agree with this concern. The pairs come from three purposive strata, so our rates are not population rates. We now state this and report the results per stratum. The base paper describes two independent annotators and an adjudicator, but reports no agreement value. We had no annotators for a blind audit, so we could not measure the label noise. We therefore changed the wording instead: a false positive is now defined as a disagreement with the released label, not as a proven error of the judge. We state that the 33 gender flags of E2 outside the heuristic flags may be errors of the judge or gaps in the labels, and that our data cannot decide between the two. The comparison of E2 with E1 uses the same labels on both sides. A blind audit is named as a limitation and as the next step.
-
-An AI system must not be presented as a human annotator in either version.
-
-**Paper changes:** strata table; "false alarm" defined as a disagreement with the released label; audit subsection; statement on the missing agreement value.
+**Paper changes:** strata table; "false positive" and "false alarm" defined as a disagreement with the released label; the 33 gender flags described as undecided; missing agreement value and missing audit in the limitations.
 
 ---
 
