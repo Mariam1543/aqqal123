@@ -9,7 +9,7 @@ The final PDF is made from this file when every point is finished. Nothing is se
 | T3 No-effect claims | **done** | to be changed | - |
 | T4 Holm, macro-F1 | **done** | to be changed | - |
 | T5 NER model, sociocultural list | **done** (separation, the second option of the reviewer) | to be changed | optional: stronger NER test |
-| T6 Label audit | sheets and scoring script ready; **audit not done** | to be changed | two people label 92 pairs |
+| T6 Label audit | sheets and scoring script ready; **audit not done** | to be changed | decision: student audits alone, or no audit (both versions are written) |
 | T7 Table inconsistencies | differences confirmed | not started | one canonical run |
 | T8 Cost, tokens, latency | not started | not started | calculation from saved answers; latency sample |
 | S1 Scope | - | not started | - |
@@ -197,6 +197,14 @@ The controls are there so that the annotators cannot guess that every pair is di
 - The audit covers E2's disputed pairs, so it cannot give the noise rate of the whole dataset.
 
 **Response (draft, blanks open).** We agree. The pairs come from three purposive strata, so our rates are not population rates, and we now state this and report the results per stratum. The base paper describes two independent annotators and an adjudicator, but reports no agreement value. We carried out a blind audit of 92 test pairs by two annotators who saw neither the released labels nor any system output. Their agreement was [__] (Cohen's kappa [__]). Of the 33 gender flags of E2 outside the heuristic flags, both annotators judged [__] to be a gender change. Of the 20 missed sociocultural and 4 missed religious labels that were audited, both annotators found no such bias in [__] and [__]. The released labels and all scores are unchanged, and we describe false alarms as disagreements with the released labels.
+
+**The student has no annotators (2 January 2027). Two honest versions are possible:**
+
+*Version 1, the student audits alone* (sheet of notebook 12, one annotator). Use the response above with these changes: "one annotator, the first author, who did not see the released labels or the system output while labelling but knows the aims of the study"; no agreement value or kappa; listed as a limitation.
+
+*Version 2, no audit.* **Response (Version 2).** We agree with this concern. The pairs come from three purposive strata, so our rates are not population rates. We now state this and report the results per stratum. The base paper describes two independent annotators and an adjudicator, but reports no agreement value. We had no annotators for a blind audit, so we could not measure the label noise. We therefore changed the wording instead: a false positive is now defined as a disagreement with the released label, not as a proven error of the judge. We state that the 33 gender flags of E2 outside the heuristic flags may be errors of the judge or gaps in the labels, and that our data cannot decide between the two. The comparison of E2 with E1 uses the same labels on both sides. A blind audit is named as a limitation and as the next step.
+
+An AI system must not be presented as a human annotator in either version.
 
 **Paper changes:** strata table; "false alarm" defined as a disagreement with the released label; audit subsection; statement on the missing agreement value.
 
