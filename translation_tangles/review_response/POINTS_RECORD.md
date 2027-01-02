@@ -130,6 +130,13 @@ Against B2: McNemar stays below 0.001 for all seven after Holm, but it is driven
 The reviewer gives two options: (a) test a stronger NER model and a sociocultural list, **or** (b) separate the missing list from the general finding. **Option (b) was done.** Option (a) was not run.
 Script `tools/separate_sociocultural.py`, table `results/rq2_ablations/rq2_sociocultural_separated.csv` (RQ2 run, grouped bootstrap, seed 42, unadjusted intervals).
 
+| F1 | Five categories with a list | Sociocultural only |
+|---|---|---|
+| E1 no evidence | 0.496 | 0.041 |
+| E7 entity only | 0.523 | 0.068 |
+| E6 keyword only | 0.545 | 0.022 |
+| E2 full report | 0.556 | 0.107 |
+
 | Change in F1 (95% CI) | All six | Five categories with a keyword list | Sociocultural only (no list) |
 |---|---|---|---|
 | Keyword alone (E6 - E1) | +0.045 (0.013 to 0.082) | +0.050 (0.015 to 0.091) | -0.019 (-0.067 to 0.005) |
